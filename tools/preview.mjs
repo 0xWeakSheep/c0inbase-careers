@@ -1,9 +1,10 @@
-// 本地练习用预览器。所有标签页共享配额，不读取浏览器标识。
+// 本地练习用预览器。仅提供白名单资源，并在本地执行浏览器挑战与访问限制。
 import { createServer } from 'node:http';
 import { readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createAntiBot } from './anti-bot.mjs';
 
 const root = new URL('../', import.meta.url);
 const host = '127.0.0.1';
@@ -45,11 +46,13 @@ function retrySeconds(hits, now) {
   return 0;
 }
 
-export function startPreview(port = 4173, now = () => performance.now()) {
+export function startPreview(port = 4173, now = () => performance.now(), antiBotOptions = {}) {
   const history = new Map();
+  const antiBot = createAntiBot({ now, ...antiBotOptions });
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     res.setHeader(
       'Content-Security-Policy',
       "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
@@ -61,15 +64,23 @@ export function startPreview(port = 4173, now = () => performance.now()) {
       return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
     }
 
+    if (req.url.length > 4096) return res.writeHead(414).end();
     let path;
     try {
       path = decodeURIComponent(req.url.split('?')[0]);
     } catch {
       return res.writeHead(400).end();
     }
+    if (antiBot.guard(req, res)) return;
+    if (path === antiBot.verificationPath) {
+      const query = new URLSearchParams(req.url.split('?')[1] || '');
+      antiBot.verify(req, res, query);
+      return;
+    }
     if (path === '/favicon.ico') return res.writeHead(204).end();
     if (path === '/') path = '/index.html';
     if (!files.has(path)) return res.writeHead(404).end();
+    if (antiBot.authenticate(req, res)) return;
 
     if (!history.has(path)) history.set(path, []);
     const wait = retrySeconds(history.get(path), now());
