@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>APAC Careers｜华语市场岗位</title>
+    <style>
+      :root {
+        --ink: #0a0b0d;
+        --muted: #5b616e;
+        --line: #e6e8ec;
+        --blue: #0052ff;
+        --blue2: #eef3ff;
+        --bg: #fff;
+        --soft: #f7f8fa;
+        --good: #098551;
+        --warn: #a15c00;
+        --card: #fff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+        color: var(--ink);
+        background: #fff;
+        line-height: 1.55;
+        letter-spacing: -0.01em;
+      }
+      a {
+        color: inherit;
+      }
+      button,
+      select {
+        font: inherit;
+      }
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.96);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(12px);
+      }
+      .nav {
+        max-width: 1280px;
+        margin: auto;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        padding: 0 32px;
+      }
+      .brand {
+        font-size: 24px;
+        font-weight: 750;
+        letter-spacing: -0.055em;
+        color: var(--blue);
+      }
+      .brand small {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: var(--muted);
+        margin-left: 12px;
+      }
+      .navlinks {
+        display: flex;
+        gap: 28px;
+        margin-left: auto;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .navlinks a {
+        text-decoration: none;
+      }
+      .navlinks a:hover {
+        color: var(--blue);
+      }
+      .hero {
+        background: #fff;
+        padding: 96px 32px 88px;
+        border-bottom: 1px solid var(--line);
+      }
+      .hero-inner {
+        max-width: 1280px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 76px;
+        align-items: center;
+      }
+      .kicker {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--blue);
+      }
+      h1 {
+        font-size: 64px;
+        line-height: 1.02;
+        margin: 18px 0 24px;
+        letter-spacing: -0.065em;
+        max-width: 780px;
+      }
+      .lead {
+        font-size: 20px;
+        color: var(--muted);
+        max-width: 720px;
+        line-height: 1.55;
+      }
+      .hero-card {
+        background: var(--soft);
+        border: 0;
+        border-radius: 4px;
+        padding: 32px;
+      }
+      .hero-card b {
+        font-size: 18px;
+      }
+      .hero-card ul {
+        padding-left: 20px;
+        margin: 16px 0;
+        line-height: 1.9;
+      }
+      .hero-card small {
+        color: var(--muted);
+      }
+      .wrap {
+        max-width: 1280px;
+        margin: auto;
+        padding: 72px 32px;
+      }
+      .section-title {
+        font-size: 40px;
+        margin: 0 0 12px;
+        letter-spacing: -0.045em;
+      }
+      .section-sub {
+        color: var(--muted);
+        margin: 0 0 34px;
+        font-size: 17px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+      }
+      .card {
+        background: #fff;
+        border: 0;
+        border-radius: 0;
+        padding: 32px;
+        box-shadow: none;
+      }
+      .card h3 {
+        font-size: 22px;
+        margin: 5px 0 10px;
+      }
+      .card p {
+        color: var(--muted);
+      }
+      .pill {
+        display: inline-block;
+        background: var(--blue2);
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 5px 9px;
+        margin-bottom: 10px;
+      }
+      .btn {
+        border: 0;
+        border-radius: 2px;
+        padding: 13px 20px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.16s;
+      }
+      .primary {
+        background: var(--blue);
+        color: #fff;
+      }
+      .primary:hover {
+        background: #0045db;
+      }
+      .secondary {
+        background: #fff;
+        border: 1px solid #c9cdd3;
+        color: var(--ink);
+      }
+      .secondary:hover {
+        background: var(--soft);
+      }
+      .btn:focus {
+        outline: 3px solid #a9c5ff;
+        outline-offset: 2px;
+      }
+      #jobs {
+        background: var(--soft);
+        max-width: none;
+      }
+      #jobs > .section-title,
+      #jobs > .section-sub,
+      #jobs > .job-layout {
+        max-width: 1216px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .job-layout {
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 24px;
+      }
+      .job-list {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 8px;
+        max-height: 760px;
+        overflow: auto;
+      }
+      .job-item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        border-radius: 2px;
+        padding: 15px 14px;
+        cursor: pointer;
+        border-left: 3px solid transparent;
+      }
+      .job-item:hover {
+        background: var(--soft);
+      }
+      .job-item.active {
+        background: var(--blue2);
+        border-left-color: var(--blue);
+      }
+      .job-item b {
+        display: block;
+      }
+      .job-item small {
+        color: var(--muted);
+      }
+      .job-detail {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 40px;
+        min-height: 560px;
+      }
+      .job-detail h2 {
+        font-size: 38px;
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+      .meta {
+        color: var(--muted);
+        margin: 7px 0 28px;
+      }
+      .jd-block h3 {
+        margin: 30px 0 8px;
+        font-size: 20px;
+      }
+      .jd-block ul {
+        margin-top: 7px;
+        padding-left: 23px;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 32px;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 40px;
+        margin-top: 0;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .progress {
+        height: 4px;
+        background: #e9ebef;
+        overflow: hidden;
+        margin: 16px 0 32px;
+      }
+      .progress span {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+        transition: 0.3s;
+      }
+      .choice {
+        display: block;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 16px;
+        margin: 10px 0;
+        cursor: pointer;
+      }
+      .choice:hover {
+        border-color: var(--blue);
+        background: #f7f9ff;
+      }
+      .choice input {
+        margin-right: 10px;
+        accent-color: var(--blue);
+      }
+      .notice {
+        border-left: 3px solid var(--blue);
+        background: var(--blue2);
+        padding: 16px;
+        margin: 20px 0;
+      }
+      .warning {
+        border-left-color: #f0a000;
+        background: #fff8e6;
+      }
+      .success {
+        border-left-color: var(--good);
+        background: #eaf8f3;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+      footer .wrap {
+        padding-top: 32px;
+        padding-bottom: 32px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .dev-note {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+      @media (max-width: 850px) {
+        .hero-inner,
+        .job-layout {
+          grid-template-columns: 1fr;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 44px;
+        }
+        .nav {
+          padding: 0 20px;
+        }
+        .brand small,
+        .navlinks {
+          display: none;
+        }
+        .wrap {
+          padding: 52px 20px;
+        }
+        .hero {
+          padding: 68px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <nav class="nav">
+        <div class="brand">coinbase <small>APAC Careers</small></div>
+        <div class="navlinks"><a href="#about">业务介绍</a><a href="#jobs">开放岗位</a></div>
+      </nav>
+    </header>
+    <section class="hero" id="about">
+      <div class="hero-inner">
+        <div>
+          <div class="kicker">Chinese-speaking Markets · APAC</div>
+          <h1>参与华语市场的下一阶段建设</h1>
+          <p class="lead">
+            我们正在建设面向APAC华语用户的产品、运营、增长、机构业务以及工程与质量能力，与国际产品、合规及技术团队共同推进区域业务。
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#jobs" style="text-decoration: none">查看开放岗位</a>
+          </div>
+        </div>
+        <aside class="hero-card">
+          <b>业务方向</b>
+          <ul>
+            <li>华语用户服务与产品本地化</li>
+            <li>运营增长、市场与机构业务</li>
+            <li>国际化工程和质量保障</li>
+          </ul>
+          <small>具体工作地区、办公方式和雇佣安排以对应岗位后续沟通为准。</small>
+        </aside>
+      </div>
+    </section>
+    <section class="wrap">
+      <h2 class="section-title">我们正在建设什么</h2>
+      <p class="section-sub">连接华语市场需求与APAC国际团队，建立可持续的产品、服务和业务协作机制。</p>
+      <div class="grid">
+        <div class="card">
+          <span class="pill">用户与产品</span>
+          <h3>本地化体验</h3>
+          <p>建立用户反馈闭环，推动产品本地化、服务体验和跨团队交付。</p>
+        </div>
+        <div class="card">
+          <span class="pill">增长与机构</span>
+          <h3>市场拓展</h3>
+          <p>建设生命周期增长、市场合作以及机构客户解决方案能力。</p>
+        </div>
+        <div class="card">
+          <span class="pill">工程与质量</span>
+          <h3>可靠交付</h3>
+          <p>支持国际化、数据、平台、Web与移动体验，并保障发布质量。</p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap" id="jobs" data-standalone>
+      <h2 class="section-title">开放岗位</h2>
+      <p class="section-sub">选择岗位查看完整职责与要求。</p>
+      <div class="job-layout">
+        <div class="job-list" id="jobList"></div>
+        <article class="job-detail" id="jobDetail">
+          <span class="pill"></span>
+          <h2 data-job-title></h2>
+          <div class="meta"></div>
+          <div class="jd-block"></div>
+          <div class="actions">
+            <button type="button" class="btn primary" id="continueBtn">继续了解岗位</button>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="wrap" id="assessment">
+      <div class="panel hidden" id="assessmentPanel">
+        <div class="kicker" style="color: var(--blue)">Candidate Pre-screening</div>
+        <h2 id="assessmentTitle">岗位预评估</h2>
+        <div
+          class="progress"
+          role="progressbar"
+          aria-label="预评估进度"
+          aria-valuemin="0"
+          aria-valuemax="3"
+          aria-valuenow="1"
+        >
+          <span id="progressBar" style="width: 20%"></span>
+        </div>
+        <div id="assessmentBody"></div>
+        <div class="actions">
+          <button class="btn secondary" id="backBtn">上一步</button>
+          <button class="btn primary" id="nextBtn">下一步</button>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <div class="wrap">
+        <span style="color: var(--blue); font-weight: 750">coinbase</span> · APAC Careers
+        <div class="dev-note">
+          本页面为经授权的内部安全意识演练原型。页面不上传文件、不提供软件安装包、不采集密码、验证码或身份材料；交互结果仅保存在当前浏览器本地。
+        </div>
+      </div>
+    </footer>
+    <!-- shared:start -->
+    <!-- 此处由 node tools/sync-demo.mjs 生成，请编辑 scripts 目录中的源文件。 -->
+    <!-- scripts/job-data.js -->
+    <script>
+      // 两个页面共用的岗位数据。描述中以“•”开头的行会显示为列表。
+      const careerJobs = [
+        {
+          id: 'JD-CS-01',
+          family: '客服',
+          cn: '客户支持专员',
+          en: 'Customer Support Specialist II',
+          detail: [
+            '岗位定位：作为Coinbase产品的一线客户支持专家，通过电话、消息和邮件为高价值客户解决复杂问题。',
+            '主要职责：',
+            '• 独立调查、排障和解决客户问题，尽可能实现首次接触解决。',
+            '• 无法立即解决时准确记录缺陷、升级事项和客户影响。',
+            '• 通过倾听、同理心和清晰预期管理建立客户信任。',
+            '• 使用数据和客户反馈开展根因分析，推动上游产品或流程改进。',
+            '• 持续学习Coinbase产品、区块链和宏观加密市场变化。',
+            '基本要求：',
+            '• 3年以上快节奏环境中的客户服务或支持经验，包含高价值客户服务经历。',
+            '• 具备沟通、关系管理、批判性思考和端到端问题负责能力。',
+            '• 了解区块链、Web3、质押、自托管或数字资产基础知识。',
+            '• 可全职现场办公，并能根据业务需要支持夜间及周末班次。',
+            '加分项：交易所、金融服务、支付、财富管理、培训或质量审核经验。',
+          ],
+        },
+        {
+          id: 'JD-CS-02',
+          family: '客服',
+          cn: '投诉分析师',
+          en: 'Complaints Analyst III',
+          detail: [
+            '岗位定位：负责消费者投诉、监管投诉或诉讼支持案件的调查与处理，在规定SLA内形成准确、清晰且有同理心的解决方案。',
+            '主要职责：',
+            '• 收集账户数据、交易历史和客户沟通记录，调查分配案件。',
+            '• 按既定程序和工作流起草并交付投诉回复。',
+            '• 对复杂或不明确的案件形成初步判断并升级给主管或投诉负责人。',
+            '• 完整记录调查笔记、解决依据和客户沟通，并在结案前提交质量复核。',
+            '• 参加校准、培训和团队会议，识别重复投诉模式及流程缺口。',
+            '基本要求：',
+            '• 1–2年客服、投诉处理、金融服务或相关经验。',
+            '• 英文读写和沟通能力良好，注重细节，能够严格执行流程并判断何时升级。',
+            '• 能够适应高量、结构化、带SLA和质量指标的工作环境。',
+            '加分项：熟悉Salesforce、Jira、Google Workspace，或具有金融科技、加密、监管投诉及QA/QC经验。',
+          ],
+        },
+        {
+          id: 'JD-CS-03',
+          family: '客服',
+          cn: '高端客户入站服务',
+          en: 'Inbound Specialist II, Premium & Wealth',
+          detail: [
+            '岗位定位：服务Premium、HNW及UHNW客户的前线专家，在受监管且非投资建议的框架内提供高质量支持。',
+            '主要职责：',
+            '• 通过电话、消息和邮件负责高价值客户的入站支持和复杂问题闭环。',
+            '• 主动识别客户需求、跟进未完成事项并介绍适合其画像的功能和产品。',
+            '• 与合规、风险及跨职能团队协作处理账户问题。',
+            '• 利用客户数据和反馈开展根因分析，减少摩擦并改善端到端体验。',
+            '• 建立对Coinbase产品、区块链和加密市场的深度理解。',
+            '基本要求：',
+            '• 1年以上客服或支持经验，并有VIP、Premium或高价值客户服务经历。',
+            '• 能够在多渠道、高量环境中调查和解决复杂问题。',
+            '• 了解数字资产及股票、固收或财富管理等传统金融产品。',
+            '• 除英语外，至少掌握一门其他语言，并可支持灵活排班。',
+          ],
+        },
+        {
+          id: 'JD-PM-01',
+          family: '产品',
+          cn: '国际化高级产品经理',
+          en: 'Senior Product Manager - International',
+          detail: [
+            '岗位定位：负责Consumer & Business体系下的国际产品线，将本地支付、合规和交易需求转化为可交付的产品能力。',
+            '主要职责：',
+            '• 定义面向多司法辖区用户的产品需求、优先级和路线图。',
+            '• 与工程、设计、合规、法务、运营及本地团队协作推进本地化交付。',
+            '• 定义和跟踪产品指标，使用数据支持迭代和取舍决策。',
+            '• 在受监管环境中平衡增长、用户体验和风险。',
+            '• 编写清晰的产品文档和决策记录，并与高级管理层及跨职能团队对齐。',
+            '基本要求：',
+            '• 多年产品管理经验，有多市场或国际化产品交付经历。',
+            '• 能够在快节奏、跨时区环境中推动复杂项目落地。',
+            '• 具备数据分析、结构化沟通及跨团队影响能力。',
+            '• 理解加密、支付或交易产品。',
+          ],
+        },
+        {
+          id: 'JD-PO-01',
+          family: '产品运营',
+          cn: 'APAC产品运营专员',
+          en: 'APAC Product Operations Associate',
+          detail: [
+            '关于这个机会',
+            '我们正在建设面向APAC华语市场的产品运营能力，希望将当地用户反馈、市场需求和服务问题更有效地传递给国际产品团队，并推动相关需求从评估、本地化到上线复盘形成完整闭环。该岗位将连接华语市场与产品、工程、合规、客服和市场团队。',
+            '主要职责',
+            '• 汇总用户反馈、客服工单和产品问题，识别重复问题及产品机会。',
+            '• 将市场需求转化为结构化的产品建议和优先级信息。',
+            '• 协调产品、工程、合规、法务、客服和市场团队推进需求评估。',
+            '• 负责发布准备、本地化验收、上线监控和发布复盘。',
+            '• 跟踪里程碑、风险、依赖及待解决事项。',
+            '• 结合数据和反馈分析产品表现并提出改进建议。',
+            '• 建设可复用的产品运营流程、发布模板和决策记录。',
+            '任职要求',
+            '• 2年以上产品运营、产品助理、项目运营或相关经验。',
+            '• 具备结构化分析和跨团队项目推动能力。',
+            '• 能使用表格、SQL或BI工具开展基础数据分析。',
+            '• 具备良好的中文和英文沟通能力。',
+            '• 对支付、金融科技、交易或数字资产产品有基础了解。',
+            '加分项',
+            '• 参与过国际化或产品本地化项目。',
+            '• 有产品发布、用户反馈或客服工单分析经验。',
+            '• 熟悉Jira、Looker、Tableau等工具。',
+            '工作信息',
+            '• 岗位级别：Associate。',
+            '• 工作地区及办公方式：待确认。',
+            '• 工作语言：中文、英文。',
+            '• 汇报对象：Product Operations Lead。',
+            '• 薪酬：根据工作地区、级别和经验确定。',
+          ],
+        },
+        {
+          id: 'JD-OP-01',
+          family: '运营',
+          cn: '运营经理',
+          en: 'Operations Manager (Coinbase Singapore)',
+          detail: [
+            '岗位定位：运营经理，所属岗位族为运营。',
+            '主要职责：',
+            '• 设计并执行交易、质押和托管运营框架，推动运营韧性、事件响应与风险项目。',
+            '基本要求：',
+            '• 10年以上新加坡金融服务或运营经验，并具备管理和监管环境经验。',
+            '岗位匹配要点：',
+            '• 流程、SLA或事件协调经验',
+            '• 风险控制与执行纪律',
+            '• 跨团队沟通和书面能力',
+            '• 金融服务或支付行业经验',
+            '说明：演练适配岗位，根据官网同类岗位结构整理。',
+          ],
+        },
+        {
+          id: 'JD-OP-02',
+          family: '运营',
+          cn: 'APAC运营专员',
+          en: 'APAC Operations Associate',
+          detail: [
+            '关于这个机会',
+            '随着APAC业务场景增加，团队需要建立清晰、稳定且可规模化的运营流程。该岗位将参与日常流程、服务质量、SLA、业务异常和改进事项管理，并连接产品、客服、合规、财务及其他支持团队。',
+            '主要职责',
+            '• 维护并持续优化日常运营流程、SOP和SLA。',
+            '• 跟踪业务积压、异常、质量和处理效率。',
+            '• 协调跨团队运营事件，记录时间线、影响和行动项。',
+            '• 管理风险、问题及改进事项并推动闭环。',
+            '• 支持服务商及内部服务质量检查。',
+            '• 准备流程复盘、审计及管理汇报材料。',
+            '• 使用数据识别流程瓶颈并推动效率和质量改进。',
+            '任职要求',
+            '• 2–4年运营、支付、金融服务、交易或相关经验。',
+            '• 具备流程管理、问题跟踪和跨团队协调能力。',
+            '• 注重细节，能够处理多个并行事项。',
+            '• 具备基础数据分析和书面表达能力。',
+            '• 理解风险控制、操作规范和数据隐私原则。',
+            '加分项',
+            '• 有支付、交易、金融科技或数字资产行业经验。',
+            '• 熟悉工单、事件管理或流程管理工具。',
+            '• 参与过审计、运营风险或服务商管理。',
+            '工作信息',
+            '• 岗位级别：Associate。',
+            '• 工作地区及办公方式：待确认。',
+            '• 工作语言：中文、英文。',
+            '• 汇报对象：APAC Operations Lead。',
+            '• 薪酬：根据工作地区、级别和经验确定。',
+          ],
+        },
+        {
+          id: 'JD-MK-01',
+          family: '市场',
+          cn: 'APAC生命周期营销经理',
+          en: 'Lifecycle Marketing Manager, APAC',
+          detail: [
+            '关于这个机会',
+            '我们希望建立面向APAC华语用户的生命周期增长体系，覆盖用户教育、激活、留存和召回。该岗位将结合用户分层、内容、本地化、触达渠道、实验和数据分析，持续改善用户从首次接触到长期使用的体验。',
+            '主要职责',
+            '• 制定APAC华语用户生命周期营销策略和用户分层方法。',
+            '• 设计用户教育、激活、留存及召回旅程。',
+            '• 负责邮件、Push、站内消息、内容和活动等触点。',
+            '• 定义并跟踪打开率、转化率、留存率和退订率等指标。',
+            '• 设计、执行和复盘A/B测试及增长实验。',
+            '• 与产品、数据、设计、客服、法务和合规团队协作。',
+            '• 建设本地化内容审核、模板和营销资产复用机制。',
+            '任职要求',
+            '• 5年以上增长、CRM、生命周期营销或数字营销经验。',
+            '• 有跨市场、国际化或本地化项目经验。',
+            '• 能够独立开展漏斗分析和实验设计。',
+            '• 具备优秀的中文和英文内容及沟通能力。',
+            '• 熟悉金融产品推广中的审核和风险披露要求。',
+            '加分项',
+            '• 熟悉Braze、Salesforce Marketing Cloud或HubSpot。',
+            '• 有金融科技、支付、交易或数字资产行业经验。',
+            '• 有华语市场内容、社区或KOL合作经验。',
+            '工作信息',
+            '• 岗位级别：Manager；管理岗或高级独立贡献者待确认。',
+            '• 覆盖地区：APAC华语市场。',
+            '• 工作地区及办公方式：待确认。',
+            '• 汇报对象：APAC Growth Lead。',
+            '• 薪酬：根据工作地区、级别和经验确定。',
+          ],
+        },
+        {
+          id: 'JD-MK-02',
+          family: '市场',
+          cn: 'APAC生命周期市场专员',
+          en: 'APAC Lifecycle Marketing Associate',
+          detail: [
+            '关于这个机会',
+            '该岗位负责将APAC华语用户生命周期策略转化为日常触达和活动执行，支持用户教育、激活、留存和召回，并通过数据复盘持续改进触达效果。',
+            '主要职责',
+            '• 执行邮件、站内消息、Push、内容和活动日历。',
+            '• 按用户分群和生命周期阶段配置触达计划。',
+            '• 跟踪打开、转化、留存和退订等基础指标。',
+            '• 支持A/B测试配置、结果整理和复盘。',
+            '• 协助内容本地化、审核及风险披露检查。',
+            '• 维护素材、模板和活动复盘资料库。',
+            '任职要求',
+            '• 2年以上增长、CRM、内容或数字营销经验。',
+            '• 具备基础漏斗分析和实验意识。',
+            '• 具备良好的中文和英文文案及沟通能力。',
+            '• 能够细致执行并同时管理多个任务。',
+            '加分项',
+            '• 熟悉Braze、Salesforce Marketing Cloud、HubSpot等工具。',
+            '• 有金融科技、数字资产或APAC本地化经验。',
+            '• 有社区、内容或用户运营经历。',
+            '工作信息',
+            '• 岗位级别：Associate。',
+            '• 覆盖地区：APAC华语市场。',
+            '• 工作地区及办公方式：待确认。',
+            '• 汇报对象：APAC Growth Lead。',
+            '• 薪酬：根据工作地区、级别和经验确定。',
+          ],
+        },
+        {
+          id: 'JD-SL-01',
+          family: '销售/BD',
+          cn: 'APAC机构销售/商务拓展',
+          en: 'Institutional Sales / BD, APAC',
+          detail: [
+            '关于这个机会',
+            '该岗位面向APAC地区的机构、家族办公室、基金和企业客户，围绕交易、托管、融资、质押、衍生品及稳定币能力开展业务拓展。我们希望寻找既理解机构需求，又能够在受监管环境中推动复杂方案落地的候选人。',
+            '主要职责',
+            '• 开拓并维护机构、家族办公室、基金和企业客户。',
+            '• 识别客户在交易、托管、融资、质押、衍生品和支付方面的需求。',
+            '• 与产品、交易、合规和法务团队共同设计客户方案。',
+            '• 推动尽调、KYC、合同、上线及后续产品采用。',
+            '• 制定重点客户计划和区域覆盖策略。',
+            '• 管理销售管线、机会阶段、预测和关键行动项。',
+            '• 在合规框架内沟通，不提供投资建议或收益承诺。',
+            '任职要求',
+            '• 5年以上机构金融、交易、托管、财富管理或数字资产销售经验。',
+            '• 熟悉衍生品、Prime Brokerage、托管或稳定币支付中的至少一个方向。',
+            '• 具备优秀的中文和英文商务沟通能力。',
+            '• 能够管理较长且复杂的机构销售周期。',
+            '• 理解客户分类、适当性、KYC和合规要求。',
+            '加分项',
+            '• 拥有加密原生机构客户资源。',
+            '• 有家族办公室、财富管理、企业财资或稳定币方案经验。',
+            '• 有跨地区机构业务拓展经验。',
+            '工作信息',
+            '• 岗位级别：高级。',
+            '• 覆盖地区：APAC。',
+            '• 工作地区及办公方式：待确认。',
+            '• 汇报对象：APAC Institutional Sales Lead。',
+            '• 业绩指标、奖金结构及薪酬：待确认。',
+          ],
+        },
+        {
+          id: 'JD-SL-02',
+          family: '销售/BD',
+          cn: 'APAC销售开发代表',
+          en: 'APAC Sales Development Representative',
+          detail: [
+            '关于这个机会',
+            '该岗位负责发现和培养APAC机构、企业及财富管理潜在客户，为机构销售团队建立稳定、合格的业务机会管线，是进入复杂B2B及机构销售方向的成长型岗位。',
+            '主要职责',
+            '• 使用公开商业信息研究目标公司和联系人。',
+            '• 通过批准的渠道开展初步触达和需求发现。',
+            '• 判断线索质量并协调合格会议。',
+            '• 维护CRM中的活动记录、阶段和后续行动。',
+            '• 与销售、产品、合规和市场团队协作推进线索。',
+            '• 准确描述复杂产品，不提供投资建议或收益承诺。',
+            '任职要求',
+            '• 1–3年B2B销售开发、金融服务或科技行业经验。',
+            '• 具备清晰的中文和英文书面及口头沟通能力。',
+            '• 能够学习复杂产品并进行结构化需求发现。',
+            '• 注重CRM数据质量、隐私和合规。',
+            '加分项',
+            '• 有机构金融、支付、数字资产或财富管理经验。',
+            '• 熟悉Salesforce、LinkedIn Sales Navigator等工具。',
+            '工作信息',
+            '• 岗位级别：SDR / Associate。',
+            '• 覆盖地区：APAC。',
+            '• 工作地区及办公方式：待确认。',
+            '• 汇报对象：APAC Institutional Sales Lead。',
+            '• 业绩指标、奖金结构及薪酬：待确认。',
+          ],
+        },
+        {
+          id: 'JD-BE-01',
+          family: '后端开发',
+          cn: '高级数据平台工程师',
+          en: 'Senior Software Engineer - Data Platform',
+          detail: [
+            '岗位定位：建设集中管理Coinbase内部及第三方数据的数据平台，服务分析、机器学习和终端产品体验。',
+            '主要职责：',
+            '• 设计、构建和运营数据仓库、数据湖、编排、批处理和流处理等基础服务。',
+            '• 建设供内部服务和产品团队使用的数据集成及处理SDK。',
+            '• 构建自助工具，使用户能够管理和排查自己的数据管道。',
+            '• 建设数据安全、可观测性、质量、目录和血缘能力。',
+            '• 将分析、机器学习和安全团队的需求沉淀为可复用的规模化模式。',
+            '基本要求：',
+            '• 5年以上软件工程经验，并具备高级工程师级别的独立负责能力。',
+            '• 熟练掌握Python、Go或Java，具有数据系统或数据管道实战经验。',
+            '• 理解横向扩展、缓存、键值和列式存储等设计模式。',
+            '• 具备SQL及Airflow相关工作知识。',
+          ],
+        },
+        {
+          id: 'JD-BE-02',
+          family: '后端开发',
+          cn: '客户管理平台Staff工程师',
+          en: 'Staff Software Engineer, Customer Administration',
+          detail: [
+            '岗位定位：建设Customer Administration Engineering的核心平台，为约7,000名内部用户提供安全操作和AI Agent能力。',
+            '主要职责：',
+            '• 架构MCP工具注册、AI编排、基于风险的访问自动化及贡献模型。',
+            '• 推动Control Center演进为面向AI Agent的无头运营平台，设计HITL、评估和护栏框架。',
+            '• 与工程经理和产品负责人制定路线图、编写技术设计文档并主持设计评审。',
+            '• 构建高可靠、安全的分布式后端服务，负责SLO、可观测性、事件响应和运营就绪。',
+            '• 跨企业应用、产品工程和安全工程团队交付共享平台能力。',
+            '基本要求：',
+            '• 8年以上软件工程经验，有大型高流量分布式系统交付记录。',
+            '• 深入掌握Go、API及微服务，熟悉AWS、Kubernetes、Terraform、Kafka、缓存和数据库。',
+            '• 具有安全内部工具、访问控制、审计和数据治理经验。',
+            '• 具有MCP、LLM编排、RAG、HITL或评估护栏经验。',
+          ],
+        },
+        {
+          id: 'JD-BE-03',
+          family: '后端开发',
+          cn: '安全平台工程师',
+          en: 'Software Engineer, Security Platform',
+          detail: [
+            '岗位定位：为安全平台工程团队建设可扩展的平台能力，覆盖密钥管理、身份访问、链上安全、策略风险和漏洞管理。',
+            '主要职责：',
+            '• 设计并开发安全平台及关键服务，满足产品和业务的高优先级需求。',
+            '• 使用Go或Java构建现代云环境中的可扩展服务。',
+            '• 与管理层和利益相关方共同定义技术路线及季度交付计划。',
+            '• 管理项目优先级、期限和交付质量，并参与设计和代码标准建设。',
+            '• 与工程、设计、产品和高级管理人员协作，将安全愿景转化为落地能力。',
+            '基本要求：',
+            '• 3年以上软件工程经验，具备生产服务的设计、构建、扩展和维护经历。',
+            '• 熟悉服务化架构、系统设计及高质量测试代码。',
+            '• 具备良好的书面和口头沟通能力。',
+            '补充说明：Staff级岗位通常要求8年以上经验及更强的架构和技术领导能力。',
+          ],
+        },
+        {
+          id: 'JD-FE-01',
+          family: '前端/移动端',
+          cn: '高级原生移动工程师',
+          en: 'Senior Software Engineer, Native Mobile - International',
+          detail: [
+            '岗位定位：参与国际零售移动应用从React Native向Swift和Kotlin原生架构的重写，并通过AI辅助提升交付效率。',
+            '主要职责：',
+            '• 定义原生架构模式、提升构建速度并优化开发工作流。',
+            '• 使用Swift和Kotlin交付核心应用页面，将既有流程迁移为高性能原生实现。',
+            '• 在AI辅助编码流程中验证架构、质量和边界情况。',
+            '• 与产品团队协作审查PR，解决测试不稳定、部署缓慢和交接不清等问题。',
+            '• 优化不同设备档位的启动、帧稳定、滚动和交互性能。',
+            '• 在过渡期维护双应用功能和缺陷修复的一致性。',
+            '基本要求：',
+            '• 5年以上iOS或Android工程经验，深入掌握Swift或Kotlin并愿意跨平台学习。',
+            '• 具备移动性能优化、构建发布及多设备产品交付经验。',
+            '• 能够负责架构和跨团队技术推动。',
+          ],
+        },
+        {
+          id: 'JD-FE-02',
+          family: '前端/移动端',
+          cn: '高级Web前端工程师',
+          en: 'Senior Frontend Engineer, Web - International',
+          detail: [
+            '关于这个机会',
+            '该岗位负责国际化Web产品的核心体验，包括交易、账户、资金和本地化页面，并与移动端及设计系统协作，提升性能、可访问性和多市场交付效率。',
+            '主要职责',
+            '• 负责国际化Web核心页面和组件库的架构与交付。',
+            '• 定义前端架构模式和工程标准，提升构建速度及开发体验。',
+            '• 与设计、产品、后端和本地化团队交付多语言、多司法辖区体验。',
+            '• 优化首屏、交互延迟、包体积和可访问性。',
+            '• 建设可靠的测试、发布和监控机制。',
+            '• 在AI辅助开发流程中验证输出质量、架构和边界情况。',
+            '任职要求',
+            '• 5年以上Web前端工程经验，深入掌握TypeScript、React或类似技术。',
+            '• 有大型B2B或B2C前端架构和生产交付经验。',
+            '• 熟悉性能优化、可访问性和跨浏览器兼容。',
+            '• 有国际化或本地化产品交付经验。',
+            '加分项',
+            '• 有金融交易产品或设计系统经验。',
+            '• 熟悉前端监控、构建优化及高质量工程实践。',
+            '工作信息',
+            '• 岗位级别：Senior。',
+            '• 工作地区及办公方式：待确认。',
+            '• 工作语言：英文为主，中文能力加分。',
+            '• 汇报对象：Engineering Manager。',
+            '• 薪酬：根据工作地区、级别和经验确定。',
+          ],
+        },
+        {
+          id: 'JD-QA-01',
+          family: '测试',
+          cn: 'APAC QA自动化工程师',
+          en: 'QA Automation Engineer, APAC',
+          detail: [
+            '关于这个机会',
+            '该岗位负责APAC交易、支付和客户支持工具的自动化测试与发布质量，帮助团队在快速交付的同时建立稳定、可重复的质量保障机制。',
+            '主要职责',
+            '• 设计并维护UI、API和回归自动化测试套件。',
+            '• 将自动化测试集成到CI/CD流程并维护质量门禁。',
+            '• 建设冒烟、回归和发布验证流程。',
+            '• 跟踪缺陷生命周期并与工程和产品团队分析根因。',
+            '• 维护可重复、可追踪的测试数据和环境。',
+            '• 报告通过率、缺陷密度和逃逸率等质量指标。',
+            '任职要求',
+            '• 3年以上QA或测试自动化经验。',
+            '• 熟悉Playwright、Cypress、Appium、pytest等至少一种框架。',
+            '• 具备API测试和SQL能力。',
+            '• 理解版本控制、CI/CD和缺陷管理流程。',
+            '加分项',
+            '• 有金融、支付或交易产品测试经验。',
+            '• 有移动自动化、性能或安全测试经验。',
+            '工作信息',
+            '• 岗位级别：中级。',
+            '• 工作地区及办公方式：待确认。',
+            '• 工作语言：英文；中文能力加分。',
+            '• 汇报对象：Engineering Quality Lead。',
+            '• 薪酬：根据工作地区、级别和经验确定。',
+          ],
+        },
+        {
+          id: 'JD-QA-02',
+          family: '测试',
+          cn: '支付与托管高级测试开发',
+          en: 'Senior SDET, Payments & Custody',
+          detail: [
+            '关于这个机会',
+            '该岗位负责支付和托管流程的测试架构与质量保障，覆盖资金流转、对账、限制、失败重试和合规控制点，适合希望在金融级分布式系统中建设测试平台的资深工程师。',
+            '主要职责',
+            '• 设计支付和托管流程的整体测试策略。',
+            '• 建设可复用的自动化框架、工具和测试基础设施。',
+            '• 验证资金流转、对账、限额、重试和数据一致性。',
+            '• 与安全和合规团队验证控制点及审计日志。',
+            '• 参与架构评审并推动系统可测试性改进。',
+            '• 指导QA工程师提升自动化和工程能力。',
+            '任职要求',
+            '• 5年以上测试开发或质量工程经验。',
+            '• 熟练掌握Python、Go、Java或TypeScript中的至少一种。',
+            '• 具有分布式系统和数据一致性测试经验。',
+            '• 具备优秀的系统分析和跨团队沟通能力。',
+            '加分项',
+            '• 有支付、托管、账务或金融系统经验。',
+            '• 有测试平台、混沌工程或性能工程经验。',
+            '工作信息',
+            '• 岗位级别：Senior。',
+            '• 工作地区及办公方式：待确认。',
+            '• 工作语言：英文；中文能力加分。',
+            '• 汇报对象：Engineering Quality Lead。',
+            '• 薪酬：根据工作地区、级别和经验确定。',
+          ],
+        },
+      ];
+    </script>
+    <!-- scripts/assessment.js -->
+    <script>
+      'use strict';
+
+      // 预评估是本地演示。独立页沿用原来的浏览器存储键，主页面仅使用内存。
+      function initAssessment(standalone) {
+        const section = document.querySelector('#assessment');
+        const panel = section.querySelector('#assessmentPanel');
+        const heading = panel.querySelector('#assessmentTitle');
+        const body = panel.querySelector('#assessmentBody');
+        const progress = panel.querySelector('.progress');
+        const bar = panel.querySelector('#progressBar');
+        const back = panel.querySelector('#backBtn');
+        const next = panel.querySelector('#nextBtn');
+        const technical = /后端|前端|测试/;
+        let job;
+        let stage;
+        let answers;
+        let saved;
+
+        function question(title, prompt, options, multiple = false) {
+          const subtitle = document.createElement('h3');
+          const message = document.createElement('p');
+          subtitle.textContent = title;
+          message.textContent = prompt;
+          body.append(subtitle, message);
+
+          options.forEach((text, index) => {
+            const label = document.createElement('label');
+            const input = document.createElement('input');
+            label.className = 'choice';
+            input.type = multiple ? 'checkbox' : 'radio';
+            input.name = multiple ? 'scenario' : 'next';
+            input.value = String(index);
+            input.checked = answers['stage' + stage]?.includes(input.value) ?? false;
+            label.append(input, text);
+            body.append(label);
+          });
+        }
+
+        function scenario() {
+          if (technical.test(job.family)) {
+            question(
+              '技术材料',
+              '以下哪些内容适合作为面试材料？',
+              [
+                '个人Demo',
+                '公开代码仓库',
+                '通用架构设计说明',
+                '当前公司的内部代码',
+                '生产配置、日志或测试数据',
+              ],
+              true,
+            );
+          } else if (job.family.includes('销售')) {
+            question(
+              '机构业务案例',
+              '以下哪些内容适合作为能力说明？',
+              ['公开行业分析', '概括的销售方法和案例', 'CRM客户清单', '真实报价和联系人信息'],
+              true,
+            );
+          } else if (job.family.includes('市场')) {
+            question(
+              '市场案例',
+              '以下哪些内容适合作为过往案例？',
+              ['公开活动链接', '个人作品或概括的策略总结', '未发布活动计划', '真实预算和渠道报价'],
+              true,
+            );
+          } else {
+            question(
+              '经历说明',
+              '以下哪些内容适合在岗位沟通中使用？',
+              ['个人职责和通用方法', '公开项目成果', '内部系统截图', '客户或业务原始数据'],
+              true,
+            );
+          }
+        }
+
+        function followUp() {
+          if (technical.test(job.family)) {
+            question('专业沟通', '请选择后续方式。', ['Google Meet技术沟通', '返回原沟通渠道确认', '暂不继续']);
+            return;
+          }
+          question('后续面试', '下一轮可使用网页或专用面试客户端，请选择。', [
+            '使用网页版',
+            '查看专用面试客户端',
+            '返回原沟通渠道确认',
+            '暂不继续',
+          ]);
+          const notice = document.createElement('div');
+          notice.id = 'downloadNotice';
+          notice.className = 'notice warning';
+          notice.innerHTML = '<b>此原型不提供任何安装文件。</b><br>招聘人员会通过原沟通渠道确认后续方式。';
+          body.append(notice);
+          updateNotice();
+        }
+
+        function updateNotice() {
+          const notice = body.querySelector('#downloadNotice');
+          const show = body.querySelector('input[name="next"][value="1"]:checked');
+          notice?.classList.toggle('hidden', !show);
+        }
+
+        function complete() {
+          if (standalone && saved) {
+            body.innerHTML =
+              '<div class="notice success"><b>已完成岗位预评估</b><br>招聘人员将通过原沟通渠道确认后续安排。</div><p>你的选择已保存在当前浏览器本地，不会发送到服务器。</p>';
+          } else {
+            body.innerHTML =
+              '<div class="notice success"><b>已完成模拟预评估</b><br>本次选择仅用于当前页面演示。</div>';
+          }
+        }
+
+        const steps = [
+          ['岗位情景', scenario],
+          ['后续沟通', followUp],
+          ['完成', complete],
+        ];
+
+        function renderStage() {
+          const [title, render] = steps[stage];
+          heading.textContent = title;
+          body.replaceChildren();
+          render();
+          bar.style.width = ((stage + 1) / steps.length) * 100 + '%';
+          progress.setAttribute('aria-valuenow', String(stage + 1));
+          next.textContent = stage === steps.length - 1 ? '关闭' : '下一步';
+          if (standalone) {
+            // 独立页第一步中的返回按钮仍需占位。
+            back.style.visibility = stage === 0 ? 'hidden' : 'visible';
+          } else {
+            back.hidden = stage === 0;
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+          }
+        }
+
+        function saveStage() {
+          answers['stage' + stage] = Array.from(body.querySelectorAll('input:checked'), (input) => input.value);
+          if (!standalone) return;
+          try {
+            localStorage.setItem('apac-career-assessment', JSON.stringify(answers));
+            saved = true;
+          } catch {
+            // 浏览器禁用本地存储时，仍可在内存中完成演示。
+            saved = false;
+          }
+        }
+
+        function start(selectedJob) {
+          job = selectedJob;
+          stage = 0;
+          answers = { job: job.id, startedAt: new Date().toISOString() };
+          saved = false;
+          if (standalone) {
+            panel.classList.remove('hidden');
+            location.hash = 'assessment';
+          } else {
+            section.hidden = panel.hidden = false;
+          }
+          renderStage();
+          if (!standalone) section.scrollIntoView({ block: 'start' });
+        }
+
+        function close() {
+          if (standalone) panel.classList.add('hidden');
+          else section.hidden = panel.hidden = true;
+        }
+
+        body.addEventListener('change', updateNotice);
+        next.addEventListener('click', () => {
+          if (stage === steps.length - 1) {
+            close();
+            if (!standalone) document.querySelector('#continueBtn').focus();
+            return;
+          }
+          saveStage();
+          stage++;
+          renderStage();
+        });
+        back.addEventListener('click', () => {
+          if (!stage) return;
+          saveStage();
+          stage--;
+          renderStage();
+        });
+        return { start, close };
+      }
+    </script>
+    <!-- scripts/jobs.js -->
+    <script>
+      'use strict';
+
+      (() => {
+        const jobs = document.querySelector('#jobs');
+        const list = jobs.querySelector('#jobList');
+        const detail = jobs.querySelector('#jobDetail');
+        const standalone = jobs.hasAttribute('data-standalone');
+        const mobile = window.matchMedia('(max-width: 800px)');
+        const headings = new Set([
+          '关于这个机会',
+          '岗位定位：',
+          '主要职责',
+          '主要职责：',
+          '任职要求',
+          '基本要求：',
+          '加分项',
+          '工作信息',
+        ]);
+
+        // 只把岗位描述当作文字。连续的项目符号共用一个列表。
+        function renderDescription(lines) {
+          const content = document.createDocumentFragment();
+          let group = null;
+          for (const raw of lines) {
+            const line = raw.trim();
+            if (!line) continue;
+
+            if (line.startsWith('•')) {
+              if (!group) {
+                group = document.createElement('ul');
+                content.append(group);
+              }
+              const item = document.createElement('li');
+              item.textContent = line.slice(1).trim();
+              group.append(item);
+              continue;
+            }
+
+            group = null;
+            const heading = headings.has(line);
+            const block = document.createElement(heading ? 'h3' : 'p');
+            block.textContent = heading ? line.replace('：', '') : line;
+            content.append(block);
+          }
+          detail.querySelector('.jd-block').replaceChildren(content);
+        }
+
+        function renderDetail(job) {
+          detail.querySelector('.pill').textContent = job.family;
+          detail.querySelector('[data-job-title]').textContent = job.cn;
+          detail.querySelector('.meta').textContent = job.en + ' · ' + job.id;
+          renderDescription(job.detail);
+        }
+
+        let current;
+        let selectedButton;
+        const assessment = initAssessment(standalone);
+        detail.querySelector('#continueBtn').addEventListener('click', () => assessment.start(current));
+
+        function selectJob(job, button) {
+          if (selectedButton) {
+            selectedButton.classList.remove('active');
+            selectedButton.setAttribute('aria-pressed', 'false');
+            assessment.close();
+          }
+          selectedButton = button;
+          selectedButton.classList.add('active');
+          selectedButton.setAttribute('aria-pressed', 'true');
+          current = job;
+          renderDetail(job);
+        }
+
+        // 列表只创建一次，切换岗位时保留列表的滚动位置和键盘焦点。
+        for (const job of careerJobs) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'job-item';
+          button.dataset.id = job.id;
+          button.setAttribute('aria-pressed', 'false');
+          const title = document.createElement('b');
+          const meta = document.createElement('small');
+          title.textContent = job.cn;
+          meta.textContent = job.family + ' · ' + job.id;
+          button.append(title, meta);
+          button.addEventListener('click', () => {
+            if (job === current) return;
+            selectJob(job, button);
+            if (!standalone && mobile.matches) detail.scrollIntoView({ block: 'start' });
+          });
+          list.append(button);
+        }
+
+        if (careerJobs.length) selectJob(careerJobs[0], list.firstElementChild);
+      })();
+    </script>
+    <!-- shared:end -->
+  </body>
+</html>
