@@ -31,16 +31,39 @@
   margin: var(--text-gap) auto 0;
   color: var(--color-fgMuted);
   font: 400 18px/28px var(--cds-font-text, CoinbaseText, sans-serif);
+  text-wrap: balance;
+}
+.career-intro-inner {
+  display: grid;
+  align-items: start;
+  gap: var(--grid-gap);
+  max-width: var(--content-width);
+  margin-inline: auto;
+  text-align: start;
+}
+.career-intro h2, .career-intro p {
+  margin: 0;
+}
+.career-intro p:first-child {
+  color: var(--color-fg);
+  font-size: 20px;
+  line-height: 32px;
 }
 .career-intro p + p {
-  margin-top: 28px;
+  margin-top: 16px;
 }
 .career-intro a {
-  text-decoration: underline;
+  white-space: nowrap;
+  text-decoration: underline var(--color-fgPrimary);
+  text-underline-offset: 4px;
   color: inherit;
 }
 .career-intro a:hover {
   color: var(--color-fgPrimary);
+}
+.career-culture :is(h2, h3) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .career-cta {
   display: inline-flex;
@@ -68,21 +91,34 @@
   margin: var(--grid-gap) auto 0;
   text-align: start;
 }
+.career-grid {
+  --card-radius: clamp(24px, 2.5vw, 32px);
+}
 .career-more article {
   display: flex;
   flex-direction: column;
 }
 .career-grid article {
   position: relative;
-  padding: 64px var(--section-inset);
+  padding: clamp(24px, 3.125vw, 40px) clamp(24px, 2.5vw, 32px);
   border-radius: var(--card-radius);
 }
 .career-grid h3 {
   margin: 0;
   font: 600 20px/28px var(--cds-font-sans, CoinbaseSans, sans-serif);
+  text-wrap: balance;
 }
 .career-grid h3 a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
   color: inherit;
+}
+.career-grid h3 a::before {
+  content: "\f0066" / "";
+  order: 1;
+  font: 400 20px/28px CoinbaseIcons;
+  color: var(--color-fgPrimary);
 }
 .career-grid h3 a::after {
   content: '';
@@ -93,8 +129,16 @@
 .career-culture article:is(:hover, :focus-within) {
   background-color: var(--color-bgSecondary);
 }
+/* Match the focus ring to the full clickable area of the card. */
+.career-grid h3 a:focus-visible {
+  outline: none;
+}
+.career-grid h3 a:focus-visible::after {
+  outline: 2px solid var(--color-fgPrimary);
+  outline-offset: 3px;
+}
 .career-grid p {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   font-size: 16px;
   line-height: 24px;
 }
@@ -117,6 +161,9 @@
   color: var(--color-fg);
 }
 @media (min-width: 768px) {
+  .career-intro-inner {
+    grid-template-columns: 1fr 2fr;
+  }
   .career-section, .apac-careers {
     --section-inset: 24px;
     --section-space: 64px;
@@ -124,6 +171,19 @@
     --title-size: 52px;
     --card-radius: 48px;
     --text-gap: 24px;
+  }
+}
+@media (width < 960px) {
+  .career-culture .career-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 960px) {
+  .career-culture article {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
   }
 }
 @media (min-width: 1280px) {
