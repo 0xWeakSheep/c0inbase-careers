@@ -76,6 +76,10 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
     } catch {
       return res.writeHead(400).end();
     }
+    // 根路径始终返回空白，仅 /coinbase 展示首页。
+    if (path === '/') {
+      return res.writeHead(200, { 'Content-Type': types['.html'], 'Content-Length': 0 }).end();
+    }
     if (antiBot.guard(req, res)) return;
     if (path === antiBot.verificationPath) {
       const query = new URLSearchParams(req.url.split('?')[1] || '');
@@ -89,7 +93,7 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
       return res.writeHead(308, { Location: '/coinbase' + query }).end();
     }
     const demoHome = path === '/coinbase';
-    if (path === '/' || demoHome) path = '/index.html';
+    if (demoHome) path = '/index.html';
     if (!files.has(path) && !(await isAsset(path))) return res.writeHead(404).end();
     const screenshot = antiBot.isScreenshotRequest(req);
     if (!screenshot && antiBot.authenticate(req, res)) return;
@@ -118,5 +122,5 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = startPreview();
-  server.once('listening', () => console.log(`本地练习预览 http://${host}:${server.address().port}/`));
+  server.once('listening', () => console.log(`本地练习预览 http://${host}:${server.address().port}/coinbase`));
 }

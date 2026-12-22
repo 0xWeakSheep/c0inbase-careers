@@ -61,8 +61,9 @@ test('预览仅返回页面和必要资源', async (t) => {
   const get = await preview(t);
   const home = await get('/');
   assert.equal(home.status, 200);
-  const html = await home.text();
-  assert.equal(html, await readFile(new URL('../index.html', import.meta.url), 'utf8'));
+  assert.equal(home.headers.get('content-length'), '0');
+  assert.equal(await home.text(), '');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const resources = new Set(
     [...html.matchAll(/(?:src|href)="\.(\/(?:assets|scripts|styles)\/[^"]+)"/g)].map((m) => m[1]),
   );
@@ -112,11 +113,19 @@ function destinations(markup) {
   return [...markup.matchAll(/<a\b[^>]*href="([^"]+)"/gi)].map(match => match[1]);
 }
 
-test('/coinbase 在本地和静态路由中使用同一首页，尾斜杠跳转保留查询参数', async (t) => {
+test('根路径返回空白，/coinbase 使用首页且尾斜杠跳转保留查询参数', async (t) => {
   const get = await preview(t);
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.equal(config.trailingSlash, false);
-  assert.deepEqual(config.rewrites, [{ source: '/coinbase', destination: '/index.html' }]);
+  assert.deepEqual(config.rewrites, [
+    { source: '/', destination: '/blank.html' },
+    { source: '/coinbase', destination: '/index.html' },
+  ]);
+  assert.equal(await readFile(new URL('../blank.html', import.meta.url), 'utf8'), '');
+  const emptyHome = await get.raw('/');
+  assert.equal(emptyHome.status, 200);
+  assert.equal(emptyHome.headers.get('content-length'), '0');
+  assert.equal(await emptyHome.text(), '');
   const response = await get('/coinbase/?lang=zh&from=test', { redirect: 'manual' });
   assert.equal(response.status, 308);
   assert.equal(response.headers.get('location'), '/coinbase?lang=zh&from=test');
@@ -224,7 +233,7 @@ test('同一文件共享限额，窗口过期可恢复，其他资源不受影�
   let time = 0;
   const get = await preview(t, () => time);
   for (let i = 0; i < 8; i++) {
-    const response = await get(i % 2 ? '/?v=' + i : '/index.html', { method: 'HEAD' });
+    const response = await get(i % 2 ? '/coinbase?v=' + i : '/index.html', { method: 'HEAD' });
     assert.equal(response.status, 200);
   }
   const limited = await get('/%69ndex.html');
@@ -232,9 +241,9 @@ test('同一文件共享限额，窗口过期可恢复，其他资源不受影�
   assert.equal(limited.headers.get('retry-after'), '10');
   assert.equal((await get('/styles/careers.css')).status, 200);
   time += 9999;
-  assert.equal((await get('/')).headers.get('retry-after'), '1');
+  assert.equal((await get('/coinbase')).headers.get('retry-after'), '1');
   time += 1;
-  assert.equal((await get('/', { method: 'HEAD' })).status, 200);
+  assert.equal((await get('/coinbase', { method: 'HEAD' })).status, 200);
 });
 
 test('并发访问与普通访问使用相同规则', async (t) => {
@@ -247,21 +256,21 @@ test('并发访问与普通访问使用相同规则', async (t) => {
 
 test('未通过挑战不会返回原页面或资源正文', async (t) => {
   const get = await preview(t);
-  const home = await get.raw('/');
+  const home = await get.raw('/coinbase');
   assert.equal(home.status, 503);
   assert.match(home.headers.get('x-robots-tag'), /noindex/);
   const challenge = await home.text();
   assert.match(challenge, /加载中…/);
   assert.doesNotMatch(challenge, /浏览器安全验证|次计算|Coinbase 职业机会/);
   assert.equal((await get.raw('/scripts/job-data.js')).status, 503);
-  assert.equal((await get('/', { headers: { cookie: 'careers_pow=invalid' } })).status, 503);
-  assert.equal((await get('/')).status, 200);
+  assert.equal((await get('/coinbase', { headers: { cookie: 'careers_pow=invalid' } })).status, 503);
+  assert.equal((await get('/coinbase')).status, 200);
 });
 
 test('爬虫 UA 和空 UA 收到零字节空页面', async (t) => {
   const get = await preview(t);
   for (const agent of ['', 'python-httpx/0.28.1', 'Googlebot/2.1', 'fresh-domain-watch/1.0']) {
-    const response = await get.raw('/', { headers: { 'user-agent': agent } });
+    const response = await get.raw('/coinbase', { headers: { 'user-agent': agent } });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8');
     assert.equal(response.headers.get('content-length'), '0');
@@ -273,25 +282,26 @@ test('无头截图浏览器收到 Testlabs 通用页面及所需资源', async (
   const get = await preview(t);
   const headers = { 'user-agent': 'Mozilla/5.0 HeadlessChrome/131.0.0.0' };
   const crawlerPage = await readFile(new URL('../crawler.html', import.meta.url), 'utf8');
-  for (const path of ['/', '/APAC_华语岗位招聘页面.html']) {
-    const response = await get.raw(path, { headers });
-    assert.equal(response.status, 200);
-    const html = await response.text();
-    assert.equal(html, crawlerPage);
-    assert.match(html, /Testlabs/);
-    assert.match(html, /<svg class="brand-mark"/);
-    assert.doesNotMatch(html, /Coinbase|招聘|职业机会/);
-  }
+  const response = await get.raw('/APAC_华语岗位招聘页面.html', { headers });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.equal(html, crawlerPage);
+  assert.match(html, /Testlabs/);
+  assert.match(html, /<svg class="brand-mark"/);
+  assert.doesNotMatch(html, /Coinbase|招聘|职业机会/);
+  const emptyHome = await get.raw('/', { headers });
+  assert.equal(emptyHome.status, 200);
+  assert.equal(await emptyHome.text(), '');
   const stylesheet = await get.raw('/styles/crawler.css', { headers });
   assert.equal(stylesheet.status, 200);
   assert.match(await stylesheet.text(), /\.brand-mark/);
-  const normal = await get('/');
+  const normal = await get('/coinbase');
   assert.doesNotMatch(await normal.text(), /Testlabs|crawler\.css/);
 });
 
 test('挑战答案只能使用一次，Cookie 与浏览器标识绑定', async (t) => {
   const get = await preview(t);
-  const challenge = await get.raw('/');
+  const challenge = await get.raw('/coinbase');
   const html = await challenge.text();
   const nonce = html.match(/const nonce = "([^"]+)"/)[1];
   const difficulty = Number(html.match(/const difficulty = (\d+)/)[1]);
@@ -303,21 +313,21 @@ test('挑战答案只能使用一次，Cookie 与浏览器标识绑定', async (
   assert.match(setCookie, /HttpOnly/);
   const cookie = setCookie.split(';')[0];
   assert.equal((await get.raw(path)).status, 403);
-  assert.equal((await get('/', { headers: { cookie } })).status, 200);
+  assert.equal((await get('/coinbase', { headers: { cookie } })).status, 200);
   const otherBrowser = browserAgent.replace('Chrome/131.0.0.0', 'Chrome/130.0.0.0');
-  assert.equal((await get('/', { headers: { cookie, 'user-agent': otherBrowser } })).status, 503);
+  assert.equal((await get('/coinbase', { headers: { cookie, 'user-agent': otherBrowser } })).status, 503);
 });
 
 test('错误答案不能通过有实际难度的挑战', async (t) => {
   const get = await preview(t, undefined, { challengeDifficulty: 8 });
-  const challenge = await get.raw('/');
+  const challenge = await get.raw('/coinbase');
   const html = await challenge.text();
   const nonce = html.match(/const nonce = "([^"]+)"/)[1];
   let invalid = 0;
   while (createHash('sha256').update(`${nonce}:${invalid}`).digest()[0] === 0) invalid++;
   const rejected = await get.raw(`/_anti-bot/verify?nonce=${nonce}&solution=${invalid}`);
   assert.equal(rejected.status, 403);
-  assert.equal((await get('/')).status, 200);
+  assert.equal((await get('/coinbase')).status, 200);
 });
 
 test('同一 IP 即使更换浏览器标识也受总请求频率限制', async (t) => {
