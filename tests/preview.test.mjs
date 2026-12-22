@@ -63,7 +63,7 @@ test('预览仅返回页面和必要资源', async (t) => {
   assert.equal(home.status, 200);
   assert.equal(home.headers.get('content-length'), '0');
   assert.equal(await home.text(), '');
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../coinbase.html', import.meta.url), 'utf8');
   const resources = new Set(
     [...html.matchAll(/(?:src|href)="\.(\/(?:assets|scripts|styles)\/[^"]+)"/g)].map((m) => m[1]),
   );
@@ -117,11 +117,8 @@ test('根路径返回空白，/coinbase 使用首页且尾斜杠跳转保留查�
   const get = await preview(t);
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.equal(config.trailingSlash, false);
-  assert.deepEqual(config.rewrites, [
-    { source: '/', destination: '/blank.html' },
-    { source: '/coinbase', destination: '/index.html' },
-  ]);
-  assert.equal(await readFile(new URL('../blank.html', import.meta.url), 'utf8'), '');
+  assert.deepEqual(config.rewrites, [{ source: '/coinbase', destination: '/coinbase.html' }]);
+  assert.equal(await readFile(new URL('../index.html', import.meta.url), 'utf8'), '');
   const emptyHome = await get.raw('/');
   assert.equal(emptyHome.status, 200);
   assert.equal(emptyHome.headers.get('content-length'), '0');
@@ -129,7 +126,7 @@ test('根路径返回空白，/coinbase 使用首页且尾斜杠跳转保留查�
   const response = await get('/coinbase/?lang=zh&from=test', { redirect: 'manual' });
   assert.equal(response.status, 308);
   assert.equal(response.headers.get('location'), '/coinbase?lang=zh&from=test');
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../coinbase.html', import.meta.url), 'utf8');
   const home = await get('/coinbase?lang=zh&from=test');
   assert.equal(home.status, 200);
   assert.equal(await home.text(), html);
@@ -139,7 +136,7 @@ test('根路径返回空白，/coinbase 使用首页且尾斜杠跳转保留查�
 });
 
 test('中文演示页两栏导航顺序正确，官网与页内导航分开', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../coinbase.html', import.meta.url), 'utf8');
   const header = html.match(/<header[\s\S]*?<\/header>/i)?.[0];
   assert.ok(header);
   const globalNav = header.match(/<nav class="global-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
@@ -170,7 +167,7 @@ test('中文演示页两栏导航顺序正确，官网与页内导航分开', as
 });
 
 test('导航、首屏和页脚使用官网深色，正文和 APAC 保持浅色', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../coinbase.html', import.meta.url), 'utf8');
   const dark = html.match(/<div class="cdxv2-dark dark" style="([^"]+)">\s*<header\b/);
   assert.ok(dark);
   assert.match(dark[1], /--activeColorScheme:dark;/);
@@ -188,7 +185,7 @@ test('导航、首屏和页脚使用官网深色，正文和 APAC 保持浅色',
 });
 
 test('移除标签页图标，保留页头和页脚标志及尺寸', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../coinbase.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /<link\b[^>]*\brel=["'][^"']*\bicon\b[^"']*["']/i);
   const logo = html.match(/<img [^>]*src="\.\/assets\/r_f7353cd5f1ce2f67\.svg"[^>]*>/)?.[0];
   assert.ok(logo);
@@ -206,7 +203,7 @@ test('移除标签页图标，保留页头和页脚标志及尺寸', async () =>
 });
 
 test('所有查看职位入口都在当前页定位至唯一的只读 APAC 岗位模块', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../coinbase.html', import.meta.url), 'utf8');
   const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
   assert.ok(main && footer);
@@ -233,10 +230,10 @@ test('同一文件共享限额，窗口过期可恢复，其他资源不受影�
   let time = 0;
   const get = await preview(t, () => time);
   for (let i = 0; i < 8; i++) {
-    const response = await get(i % 2 ? '/coinbase?v=' + i : '/index.html', { method: 'HEAD' });
+    const response = await get(i % 2 ? '/coinbase?v=' + i : '/coinbase.html', { method: 'HEAD' });
     assert.equal(response.status, 200);
   }
-  const limited = await get('/%69ndex.html');
+  const limited = await get('/%63oinbase.html');
   assert.equal(limited.status, 429);
   assert.equal(limited.headers.get('retry-after'), '10');
   assert.equal((await get('/styles/careers.css')).status, 200);

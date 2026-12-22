@@ -1,7 +1,6 @@
 {
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/", "destination": "/blank.html" },
-    { "source": "/coinbase", "destination": "/index.html" }
+    { "source": "/coinbase", "destination": "/coinbase.html" }
   ]
 }

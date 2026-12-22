@@ -20,6 +20,7 @@ const types = {
 // 仅开放两个页面及使用的静态资源，不提供目录列表或历史快照脚本。
 const files = new Set([
   '/index.html',
+  '/coinbase.html',
   '/APAC_华语岗位招聘页面.html',
   '/scripts/job-data.js',
   '/scripts/jobs.js',
@@ -93,7 +94,7 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
       return res.writeHead(308, { Location: '/coinbase' + query }).end();
     }
     const demoHome = path === '/coinbase';
-    if (demoHome) path = '/index.html';
+    if (demoHome) path = '/coinbase.html';
     if (!files.has(path) && !(await isAsset(path))) return res.writeHead(404).end();
     const screenshot = antiBot.isScreenshotRequest(req);
     if (!screenshot && antiBot.authenticate(req, res)) return;
