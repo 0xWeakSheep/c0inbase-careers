@@ -112,10 +112,17 @@ function destinations(markup) {
   return [...markup.matchAll(/<a\b[^>]*href="([^"]+)"/gi)].map(match => match[1]);
 }
 
-test('中文招聘导航与官网目标一致，账号入口直接前往官网', async () => {
+test('中文招聘页两栏导航顺序正确，账号入口直接前往官网', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const header = html.match(/<header[\s\S]*?<\/header>/i)?.[0];
   assert.ok(header);
+  const globalNav = header.match(/<nav class="global-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  const careersNav = header.match(/<nav class="careers-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(globalNav && careersNav);
+  const topItems = globalNav.matchAll(/<summary>([^<]+)<\/summary>[\s\S]*?<\/details>|<a\b[^>]*>([^<]+)<\/a>/g);
+  assert.deepEqual(Array.from(topItems, m => m[1] ?? m[2]), ['公司', '机构', '个人', '企业', '开发人员', '代理']);
+  assert.deepEqual(Array.from(careersNav.matchAll(/<\/span>([^<]+)<\/a>/g), m => m[1]),
+    ['概览', '产品组', '使命与文化', '实习', '非凡能力', '访谈']);
   const links = destinations(header);
   assert.deepEqual(links.slice(0, 3), ['#skip-nav-content', '#footer-site-index', 'https://www.coinbase.com/zh-cn']);
   assert.deepEqual(links.slice(-9), [
@@ -123,11 +130,11 @@ test('中文招聘导航与官网目标一致，账号入口直接前往官网',
     'https://www.coinbase.com/careers/positions',
     'https://www.coinbase.com/careers',
     'https://www.coinbase.com/zh-cn/careers',
-    'https://www.coinbase.com/zh-cn/blog/culture-at-coinbase-2021',
     'https://www.coinbase.com/zh-cn/product-groups',
+    'https://www.coinbase.com/zh-cn/blog/culture-at-coinbase-2021',
     'https://www.coinbase.com/zh-cn/internships',
-    'https://www.coinbase.com/zh-cn/blog/how-to-interview-at-coinbase',
     'https://www.coinbase.com/zh-cn/careers/extraordinary-ability',
+    'https://www.coinbase.com/zh-cn/blog/how-to-interview-at-coinbase',
   ]);
   for (const path of ['about', 'careers', 'affiliates', 'blog', 'security', 'business', 'prime', 'developer-platform', 'agents']) {
     assert.ok(links.includes('https://www.coinbase.com/zh-cn/' + path), path);
@@ -154,8 +161,9 @@ test('导航、首屏和页脚使用官网深色，正文和 APAC 保持浅色',
   assert.match(main.slice(light.index), /class="career-section career-intro"[\s\S]*class="apac-careers"[\s\S]*<\/section><\/div>\s*$/);
 });
 
-test('保留原始页头和页脚标志及尺寸', async () => {
+test('移除标签页图标，保留页头和页脚标志及尺寸', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /<link\b[^>]*\brel=["'][^"']*\bicon\b[^"']*["']/i);
   const logo = html.match(/<img [^>]*src="\.\/assets\/r_f7353cd5f1ce2f67\.svg"[^>]*>/)?.[0];
   assert.ok(logo);
   assert.match(logo, /\bwidth="44"/);
