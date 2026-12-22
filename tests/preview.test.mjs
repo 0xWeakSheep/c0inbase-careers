@@ -90,6 +90,83 @@ test('预览仅返回页面和必要资源', async (t) => {
   assert.equal(await demo.text(), await readFile(new URL('../APAC_华语岗位招聘页面.html', import.meta.url), 'utf8'));
 });
 
+function destinations(markup) {
+  return [...markup.matchAll(/<a\b[^>]*href="([^"]+)"/gi)].map(match => match[1]);
+}
+
+test('中文招聘导航与官网目标一致，账号入口直接前往官网', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const header = html.match(/<header[\s\S]*?<\/header>/i)?.[0];
+  assert.ok(header);
+  const links = destinations(header);
+  assert.deepEqual(links.slice(0, 3), ['#skip-nav-content', '#footer-site-index', 'https://www.coinbase.com/zh-cn']);
+  assert.deepEqual(links.slice(-9), [
+    'https://www.coinbase.com/signin?locale=zh-cn',
+    'https://www.coinbase.com/careers/positions',
+    'https://www.coinbase.com/careers',
+    'https://www.coinbase.com/zh-cn/careers',
+    'https://www.coinbase.com/zh-cn/blog/culture-at-coinbase-2021',
+    'https://www.coinbase.com/zh-cn/product-groups',
+    'https://www.coinbase.com/zh-cn/internships',
+    'https://www.coinbase.com/zh-cn/blog/how-to-interview-at-coinbase',
+    'https://www.coinbase.com/zh-cn/careers/extraordinary-ability',
+  ]);
+  for (const path of ['about', 'careers', 'affiliates', 'blog', 'security', 'business', 'prime', 'developer-platform', 'agents']) {
+    assert.ok(links.includes('https://www.coinbase.com/zh-cn/' + path), path);
+  }
+  assert.ok(links.includes('https://help.coinbase.com/'));
+  assert.doesNotMatch(header, /<form\b|<input\b|external_context=/);
+});
+
+test('导航、首屏和页脚使用官网深色，正文和 APAC 保持浅色', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const dark = html.match(/<div class="cdxv2-dark dark" style="([^"]+)">\s*<header\b/);
+  assert.ok(dark);
+  assert.match(dark[1], /--activeColorScheme:dark;/);
+  assert.match(dark[1], /--color-bg:rgb\(10,11,13\);/);
+  assert.match(dark[1], /--color-bgSecondary:rgb\(40,43,49\);/);
+  const main = html.match(/<main\b([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main);
+  const light = main.match(/<div class="light" style="(--activeColorScheme:light;[^"]+)">/);
+  assert.ok(light);
+  assert.match(light[1], /--color-bg:rgb\(255,255,255\);/);
+  assert.match(main.slice(0, light.index), /<img [^>]*src="\.\/assets\/r_f6fc3857d22ed73e\.jpg"/);
+  assert.match(main.slice(light.index), /class="career-section career-intro"[\s\S]*class="apac-careers"[\s\S]*<\/section><\/div>\s*$/);
+});
+
+test('保留原始页头和页脚标志及尺寸', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const logo = html.match(/<img [^>]*src="\.\/assets\/r_f7353cd5f1ce2f67\.svg"[^>]*>/)?.[0];
+  assert.ok(logo);
+  assert.match(logo, /\bwidth="44"/);
+  assert.match(logo, /\bheight="44"/);
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(footer);
+  assert.match(footer, /data-icon-name="coinbase"/);
+  const socialIcons = footer.match(/<img [^>]*alt="[^"]+ logo"[^>]*>/g);
+  assert.equal(socialIcons?.length, 4);
+  for (const icon of socialIcons) {
+    assert.match(icon, /\bwidth="16"/);
+    assert.match(icon, /\bheight="16"/);
+  }
+});
+
+test('官网招聘链接与 APAC 本地岗位入口分开，页脚链接保留语言路径', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(main && footer);
+  const links = destinations(main);
+  assert.equal(links.filter(link => link === 'https://www.coinbase.com/zh-cn/careers/positions').length, 2);
+  assert.deepEqual(links.filter(link => link.startsWith('#')), ['#jobs']);
+  assert.match(main, /class="apac-careers"[\s\S]*?href="#jobs"[\s\S]*?id="jobs"/);
+  assert.ok(links.includes('https://directsource.magnitglobal.com/us/coinbase/?utm_source=coinbaseccs'));
+  assert.ok(links.includes('https://www.coinbase.com/zh-cn/legal/applicant_privacy_notice'));
+  assert.ok(destinations(footer).includes('https://www.coinbase.com/zh-cn/careers'));
+  assert.ok(destinations(footer).includes('https://www.coinbase.com/zh-cn/learn/agentic'));
+  assert.ok(destinations(html).every(link => !/[?&](?:country|currency|external_context)=/.test(link)));
+});
+
 test('同一文件共享限额，窗口过期可恢复，其他资源不受影响', async (t) => {
   let time = 0;
   const get = await preview(t, () => time);

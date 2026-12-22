@@ -1,15 +1,154 @@
+/* Section spacing and typography follow the same three sizes as the hero. */
+.career-section, .apac-careers {
+  --section-inset: 16px;
+  --section-space: 48px;
+  --grid-gap: 24px;
+  --title-size: 44px;
+  --card-radius: 40px;
+  --content-width: 1180px;
+  --text-gap: 16px;
+}
+.career-section {
+  padding: var(--section-space) var(--section-inset);
+  text-align: center;
+  color: var(--color-fg);
+  background: var(--color-bg);
+}
+.career-intro, .career-grid article {
+  background: var(--color-bgSecondaryWash);
+}
+.career-more {
+  background: var(--color-bgSecondary);
+}
+.career-section h2, .apac-careers h2 {
+  max-width: 800px;
+  margin: 0 auto;
+  font: 400 var(--title-size)/1 var(--cds-font-display, CoinbaseDisplay, sans-serif);
+  text-wrap: balance;
+}
+.career-section p {
+  max-width: 800px;
+  margin: var(--text-gap) auto 0;
+  color: var(--color-fgMuted);
+  font: 400 18px/28px var(--cds-font-text, CoinbaseText, sans-serif);
+}
+.career-intro p + p {
+  margin-top: 28px;
+}
+.career-intro a {
+  text-decoration: underline;
+  color: inherit;
+}
+.career-intro a:hover {
+  color: var(--color-fgPrimary);
+}
+.career-cta {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 56px;
+  padding: 12px 32px;
+  margin-top: var(--text-gap);
+  border-radius: 100px;
+  color: var(--color-fgInverse);
+  background: var(--color-bgInverse);
+  font: 600 18px/24px var(--cds-font-sans, CoinbaseSans, sans-serif);
+}
+.career-cta:hover {
+  opacity: .88;
+}
+.career-cta:active {
+  opacity: .82;
+}
+.career-grid, .apac-careers .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  max-width: var(--content-width);
+  margin: var(--grid-gap) auto 0;
+  text-align: start;
+}
+.career-more article {
+  display: flex;
+  flex-direction: column;
+}
+.career-grid article {
+  position: relative;
+  padding: 64px var(--section-inset);
+  border-radius: var(--card-radius);
+}
+.career-grid h3 {
+  margin: 0;
+  font: 600 20px/28px var(--cds-font-sans, CoinbaseSans, sans-serif);
+}
+.career-grid h3 a {
+  color: inherit;
+}
+.career-grid h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+}
+.career-culture article:is(:hover, :focus-within) {
+  background-color: var(--color-bgSecondary);
+}
+.career-grid p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+.career-more article p {
+  flex: 1;
+}
+.career-grid .career-cta {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 12px 24px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.career-mission {
+  background: var(--color-bgPrimary);
+  color: var(--color-fgInverse);
+}
+.career-mission .career-cta {
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+@media (min-width: 768px) {
+  .career-section, .apac-careers {
+    --section-inset: 24px;
+    --section-space: 64px;
+    --grid-gap: 32px;
+    --title-size: 52px;
+    --card-radius: 48px;
+    --text-gap: 24px;
+  }
+}
+@media (min-width: 1280px) {
+  .career-section, .apac-careers {
+    --section-inset: 32px;
+    --section-space: 80px;
+    --grid-gap: 48px;
+    --title-size: 64px;
+    --card-radius: 56px;
+    --content-width: 1136px;
+  }
+}
+
 .apac-careers {
-  --apac-bg: var(--color-bg, #0a0b0d);
-  --apac-raised: var(--color-bgSecondary, #141517);
-  --apac-fg: var(--color-fg, #f5f5f5);
-  --apac-muted: var(--color-fgMuted, #a5a8b4);
-  --apac-line: var(--color-lineHeavy, #292b31);
-  --apac-accent: #6489ef;
-  --apac-highlight: color-mix(in srgb, var(--apac-accent) 17%, var(--apac-raised));
+  --apac-bg: var(--color-bg, white);
+  --apac-raised: var(--color-bgSecondaryWash, #f7f8f9);
+  --apac-fg: var(--color-fg, #0a0b0d);
+  --apac-muted: var(--color-fgMuted, #5b616e);
+  --apac-line: var(--color-bgLine, #dee1e7);
+  --apac-accent: var(--color-bgPrimary, #0052ff);
+  --apac-highlight: color-mix(in srgb, var(--apac-accent) 8%, var(--apac-raised));
   background: var(--apac-bg);
   color: var(--apac-fg);
   font-family: var(--cds-font-sans, CoinbaseSans, system-ui, sans-serif);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .apac-careers *,
 .apac-careers *::before,
@@ -27,9 +166,9 @@
 }
 .apac-careers .wrap,
 .apac-careers .hero-inner {
-  width: min(100%, 1280px);
+  max-width: calc(var(--content-width) + 2 * var(--section-inset));
   margin-inline: auto;
-  padding: clamp(48px, 7vw, 96px) clamp(20px, 4vw, 48px);
+  padding: var(--section-space) var(--section-inset);
 }
 .apac-careers .hero-inner {
   display: grid;
@@ -37,18 +176,13 @@
   align-items: center;
   gap: clamp(24px, 5vw, 64px);
 }
-.apac-careers h2,
-.apac-careers h3 {
-  margin: 0 0 12px;
-  font-family: var(--cds-font-display, CoinbaseDisplay, system-ui, sans-serif);
-  font-weight: 400;
-  line-height: 1.13;
-}
-.apac-careers h2 {
-  font-size: clamp(32px, 4.6vw, 56px);
+.apac-careers .section-title,
+.apac-careers .section-sub {
+  text-align: center;
 }
 .apac-careers h3 {
-  font-size: clamp(21px, 2.4vw, 27px);
+  margin: 0 0 8px;
+  font: 600 20px/28px var(--cds-font-sans, CoinbaseSans, sans-serif);
 }
 .apac-careers p {
   margin: 0 0 12px;
@@ -62,10 +196,9 @@
 }
 .apac-careers .lead,
 .apac-careers .section-sub {
-  font-size: clamp(16px, 2vw, 19px);
-}
-.apac-careers .section-sub {
-  margin-bottom: 28px;
+  margin: var(--text-gap) auto 0;
+  max-width: 800px;
+  font: 400 18px/28px var(--cds-font-text, CoinbaseText, sans-serif);
 }
 .apac-careers .kicker {
   color: var(--apac-accent);
@@ -73,18 +206,22 @@
   font-weight: 600;
   margin-bottom: 12px;
 }
-.apac-careers .grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
 .apac-careers :is(.hero-card, .card, .job-list, .job-detail, .panel) {
-  padding: clamp(18px, 3vw, 32px);
+  padding: var(--section-inset);
   background: var(--apac-raised);
   border: 1px solid var(--apac-line);
   border-radius: 16px;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.apac-careers :is(.hero-card, .card) {
+  padding-block: 64px;
+  border: none;
+  border-radius: var(--card-radius);
+}
+.apac-careers .card p {
+  margin: 0;
+  font: 400 16px/24px var(--cds-font-text, CoinbaseText, sans-serif);
 }
 .apac-careers ul {
   margin: 10px 0 16px;
@@ -104,7 +241,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: var(--text-gap);
 }
 .apac-careers button {
   font: inherit;
@@ -120,12 +257,19 @@
   font-weight: 600;
   text-decoration: none;
 }
+.apac-careers .hero .btn {
+  min-height: 56px;
+  padding-inline: 32px;
+  font-size: 18px;
+  line-height: 24px;
+  border: 0;
+}
 .apac-careers .primary {
-  color: #0a0b0d;
+  color: var(--color-fgInverse, white);
   background: var(--apac-accent);
 }
 .apac-careers .primary:hover {
-  background: #8ba7fb;
+  background: var(--color-bgBrandHovered, #0048e0);
 }
 .apac-careers .secondary {
   color: var(--apac-fg);
@@ -138,8 +282,9 @@
 }
 .apac-careers .job-layout {
   display: grid;
+  margin-top: var(--grid-gap);
   grid-template-columns: minmax(215px, 1fr) minmax(0, 2.4fr);
-  gap: 20px;
+  gap: 16px;
   align-items: start;
 }
 .apac-careers .job-list {
@@ -172,13 +317,12 @@
   scroll-margin-top: 12px;
 }
 .apac-careers .job-detail > h3 {
-  font-size: clamp(27px, 3.5vw, 40px);
+  font: 400 clamp(28px, 3.5vw, 40px)/1.1 var(--cds-font-display, CoinbaseDisplay, sans-serif);
 }
 .apac-careers .meta {
   margin-bottom: 24px;
 }
 .apac-careers .jd-block h3 {
-  font-size: 20px;
   margin-top: 20px;
 }
 .apac-careers .progress {
@@ -219,7 +363,7 @@
   border-radius: 8px;
 }
 @media (max-width: 800px) {
-  .apac-careers :is(.hero-inner, .grid, .job-layout) {
+  .apac-careers :is(.hero-inner, .job-layout) {
     grid-template-columns: minmax(0, 1fr);
   }
   .apac-careers .job-list {

@@ -5,21 +5,10 @@ const mainToggle = document.querySelector('button[aria-label="打开导航菜单
 const languageToggle = document.querySelector('button[aria-label="打开语言选择器"]');
 const careersToggle = document.querySelector('button[aria-label="caretDown"]');
 const preferencesToggle = document.querySelector('button[aria-label="打开全局偏好设置"]');
-const careersLinks = [
-  ['概览', './index.html', '●'],
-  ['使命与文化', '/zh-cn/blog/culture-at-coinbase-2021', '☆'],
-  ['产品组', '/zh-cn/product-groups', '◎'],
-  ['实习', '/zh-cn/internships', '↗'],
-  ['访谈', '/zh-cn/blog/how-to-interview-at-coinbase', '♬'],
-  ['非凡能力', '/zh-cn/careers/extraordinary-ability', '◇'],
-];
-const companyLinks = [
-  ['关于', '/zh-cn/about', '推动加密货币经济'],
-  ['职业机会', './index.html', '加入我们'],
-  ['支持', 'https://help.coinbase.com/', '查找问题答案'],
-  ['博客', '/zh-cn/blog', '阅读 Coinbase 最新动态'],
-  ['安全', '/zh-cn/security', '安全可靠，值得信赖'],
-];
+const globalNav = header.querySelector('.global-links');
+const careersNav = header.querySelector('.careers-links');
+const account = header.querySelector('.nav-account');
+const desktop = window.matchMedia('(min-width: 1280px)');
 const locales = [
   ['简体中文', '全球', 'zh-cn'],
   ['Español', 'United States', 'es-us'], ['English', 'United States', ''],
@@ -58,7 +47,12 @@ function makeLink(label, href) {
   return link;
 }
 
+function closeDropdowns() {
+  for (const group of globalNav.querySelectorAll('details[open]')) group.open = false;
+}
+
 function closePanel(restoreFocus = true) {
+  closeDropdowns();
   panel.hidden = true;
   panel.replaceChildren();
   document.body.classList.remove('offline-menu-open');
@@ -80,52 +74,36 @@ function showPanel(kind, trigger) {
   }
   closePanel(false);
   view = kind;
-  activeTrigger = trigger;
+  activeTrigger = trigger.isConnected ? trigger : mainToggle;
   trigger.setAttribute('aria-expanded', 'true');
   panel.hidden = false;
   panel.dataset.view = kind;
   panel.setAttribute('aria-label', { careers: '职业机会', company: '导航菜单', languages: '语言和地区' }[kind]);
-  const edge = (kind === 'careers' ? careersToggle : mainToggle).getBoundingClientRect().bottom;
-  panel.style.top = Math.max(0, edge + 12) + 'px';
   document.body.classList.add('offline-menu-open');
 
+  // Both layouts use the same destinations, icons and labels from the header.
   if (kind === 'careers') {
     careersToggle.setAttribute('aria-label', 'caretUp');
-    const grid = document.createElement('nav');
-    grid.className = 'offline-careers-links';
-    for (const [label, href, icon] of careersLinks) {
-      const link = makeLink(label, href);
-      const symbol = document.createElement('span');
-      symbol.textContent = icon;
-      symbol.setAttribute('aria-hidden', 'true');
-      link.prepend(symbol);
-      grid.append(link);
-    }
+    const grid = careersNav.cloneNode(true);
     panel.append(grid);
     grid.querySelector('a').focus({ preventScroll: true });
     return;
   }
 
-  mainToggle.setAttribute('aria-label', '关闭导航菜单');
-  mainToggle.setAttribute('aria-expanded', 'true');
+  if (!desktop.matches) {
+    mainToggle.setAttribute('aria-label', '关闭导航菜单');
+    mainToggle.setAttribute('aria-expanded', 'true');
+  }
   if (kind === 'company') {
-    const company = document.createElement('details');
-    company.open = true;
-    const label = document.createElement('summary');
-    label.textContent = '公司';
-    company.append(label);
-    const list = document.createElement('nav');
-    list.className = 'offline-company-links';
-    for (const [name, href, description] of companyLinks) {
-      const link = makeLink(name, href);
-      const note = document.createElement('small');
-      note.textContent = description;
-      link.append(note);
-      list.append(link);
+    const list = globalNav.cloneNode(true);
+    for (const group of list.querySelectorAll('details')) group.name = 'mobile-sections';
+    panel.append(list);
+    if (account.offsetWidth === 0) {
+      const actions = account.cloneNode(true);
+      bind(actions.querySelector('button'), 'languages');
+      panel.append(actions);
     }
-    company.append(list);
-    panel.append(company);
-    label.focus({ preventScroll: true });
+    list.querySelector('summary').focus({ preventScroll: true });
     return;
   }
 
@@ -133,9 +111,12 @@ function showPanel(kind, trigger) {
   heading.className = 'offline-panel-heading';
   const back = document.createElement('button');
   back.type = 'button';
-  back.textContent = '‹';
-  back.setAttribute('aria-label', '返回');
-  back.addEventListener('click', () => showPanel('company', mainToggle));
+  back.textContent = desktop.matches ? '×' : '‹';
+  back.setAttribute('aria-label', desktop.matches ? '关闭语言选择器' : '返回');
+  back.addEventListener('click', () => {
+    if (desktop.matches) closePanel();
+    else showPanel('company', mainToggle);
+  });
   heading.append(back, '语言和地区');
 
   const search = document.createElement('input');
@@ -145,7 +126,7 @@ function showPanel(kind, trigger) {
   const list = document.createElement('nav');
   list.className = 'offline-locales';
   for (const [language, region, code] of locales) {
-    const href = code === 'zh-cn' ? './index.html' : (code ? '/' + code : '') + '/careers';
+    const href = (code ? '/' + code : '') + '/careers';
     const link = makeLink(language, href);
     const small = document.createElement('small');
     small.textContent = region;
@@ -188,10 +169,47 @@ mainToggle.addEventListener('click', event => {
 for (const button of document.querySelectorAll('#footer-site-index-inner button')) {
   if (['全球', '简体中文'].includes(button.textContent.trim())) bind(button, 'languages');
 }
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && view) closePanel();
+// Native disclosures keep the menu usable with a keyboard and touch input.
+for (const group of globalNav.querySelectorAll('details')) {
+  let openedByHover = false;
+  group.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' || !desktop.matches) return;
+    if (view) closePanel(false);
+    openedByHover = !group.open;
+    group.open = true;
+  });
+  group.querySelector('summary').addEventListener('click', event => {
+    // Keep the first mouse click from undoing the preceding hover.
+    if (event.detail && openedByHover && group.open) event.preventDefault();
+    openedByHover = false;
+  });
+  group.addEventListener('pointerleave', event => {
+    openedByHover = false;
+    if (event.pointerType === 'mouse' && !group.querySelector(':focus-visible')) group.open = false;
+  });
+  group.addEventListener('focusout', event => {
+    if (!group.contains(event.relatedTarget)) group.open = false;
+  });
+}
+document.addEventListener('click', event => {
+  if (!globalNav.contains(event.target)) closeDropdowns();
+  if (desktop.matches && view === 'languages' && !panel.contains(event.target) && !activeTrigger.contains(event.target)) {
+    closePanel(false);
+  }
 });
-window.addEventListener('resize', () => { if (view) closePanel(false); });
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (view) closePanel();
+  const summary = globalNav.querySelector('details[open] > summary');
+  if (summary) {
+    closeDropdowns();
+    summary.focus();
+  }
+});
+window.addEventListener('resize', () => {
+  if (view) closePanel(false);
+  else closeDropdowns();
+});
 
 const cookiePanel = document.querySelector('#onetrust-pc-sdk');
 const cookieLink = [...document.querySelectorAll('a')].find(link => link.textContent.trim() === 'Cookie 偏好设置');

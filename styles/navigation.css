@@ -1,109 +1,276 @@
-/* The captured document supplies the original page styles. These rules apply only to the offline navigation panels. */
+/* Navigation and menus inherit the surrounding Coinbase theme. */
+:root {
+  --nav-height: 72px;
+  --careers-height: 73px;
+  --nav-inset: 16px;
+  scroll-padding-top: calc(var(--nav-height) + var(--careers-height));
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  color: var(--color-fg);
+  background: var(--color-bg);
+  font: 600 16px/20px var(--cds-font-sans, CoinbaseSans, sans-serif);
+}
+.site-header a, .site-header button, .site-header summary {
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+.site-header button {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.site-header summary {
+  list-style: none;
+}
+.site-header summary::-webkit-details-marker {
+  display: none;
+}
+.site-header :focus-visible {
+  outline: 2px solid var(--color-fgPrimary);
+  outline-offset: -2px;
+}
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  left: -10000px;
+  padding: 8px 16px;
+  background: var(--color-bg);
+}
+.skip-link:focus {
+  left: 0;
+}
+.nav-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font: normal 20px/1 CoinbaseIcons;
+}
+.nav-bar, .careers-bar {
+  border-bottom: 1px solid var(--color-bgLine);
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: auto;
+  max-width: 1600px;
+  padding-inline: var(--nav-inset);
+  height: calc(var(--nav-height) - 1px);
+}
+.nav-inner img {
+  display: block;
+}
+.nav-inner > [data-testid="header-home-link"] {
+  flex: none;
+}
+.nav-inner > .global-links,
+.nav-inner > .careers-links,
+.nav-inner > .nav-account {
+  display: none;
+}
+.nav-account {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.nav-account > *, .nav-inner > button, [data-testid="header-get-started-button"] {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 100px;
+  background: var(--color-bgSecondary);
+}
+.site-header button, .nav-account button {
+  width: 44px;
+}
+.site-header .nav-account button, .site-header [data-testid="mobile-menu-toggle"] {
+  background: var(--color-bgSecondary);
+}
+.nav-account a, [data-testid="header-get-started-button"] {
+  padding-inline: 24px;
+}
+.site-header [data-testid="header-get-started-button"] {
+  margin-left: auto;
+  background: var(--color-bgPrimary);
+  color: var(--color-fgInverse);
+}
+.nav-account > :hover, .site-header [data-testid="mobile-menu-toggle"]:hover {
+  background: var(--color-bgSecondaryHovered);
+}
+.site-header [data-testid="header-get-started-button"]:hover {
+  background: var(--color-bgBrandHovered);
+}
+.careers-bar .nav-inner {
+  height: calc(var(--careers-height) - 1px);
+  justify-content: space-between;
+}
+.careers-bar .nav-inner > a {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.careers-bar .nav-inner > button {
+  width: 36px;
+  height: 36px;
+  margin-right: 8px;
+  background: transparent;
+}
+.careers-bar .nav-inner > button:is(:hover, [aria-expanded="true"]) {
+  background: var(--color-bgSecondaryWash);
+}
+.careers-bar .nav-icon {
+  font-size: 16px;
+}
+button[aria-label="caretUp"] .nav-icon {
+  transform: rotate(180deg);
+}
+[data-testid="mobile-menu-toggle"][aria-expanded="true"] .nav-icon {
+  font-size: 0;
+}
+[data-testid="mobile-menu-toggle"][aria-expanded="true"] .nav-icon::before {
+  content: '\f0246';
+  font-size: 20px;
+}
+.site-header :is(summary, .global-links > a, .careers-links a, .nav-items a) {
+  border-radius: 16px;
+}
+.site-header :is(summary, .global-links > a, .careers-links a, .nav-items a):hover,
+.site-header details[open] summary {
+  background: var(--color-bgSecondaryWash);
+}
+.nav-items, .offline-panel .careers-links {
+  display: grid;
+  gap: 16px;
+}
+.nav-items a:not(.nav-heading), .offline-panel .careers-links a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nav-items a:not(.nav-heading) .nav-icon, .offline-panel .careers-links .nav-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--color-bgSecondaryWash);
+  border-radius: 12px;
+}
+.nav-items small, .offline-locales small {
+  display: block;
+  color: var(--color-fgMuted);
+  font: 400 16px/24px var(--cds-font-text, CoinbaseText, sans-serif);
+}
+.nav-column {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.nav-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  font-weight: 600;
+}
 .offline-menu-open {
   overflow: hidden;
 }
 .offline-panel {
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 99;
+  inset: var(--nav-height) 0 0;
+  z-index: 1;
+  background: var(--color-bg);
   overflow: auto;
   overscroll-behavior: contain;
-  background: #0a0b0d;
-  color: #f5f5f5;
-  font-family: CoinbaseSans, system-ui, sans-serif;
-  font-size: 16px;
 }
-.offline-panel[hidden],
-.offline-panel [hidden] {
+.offline-panel[hidden], .offline-panel [hidden] {
   display: none !important;
 }
-.offline-panel a {
-  color: inherit;
-  text-decoration: none;
+.offline-panel[data-view="careers"] {
+  top: calc(var(--nav-height) + var(--careers-height));
 }
-.offline-panel a:hover,
-.offline-panel summary:hover {
-  background: #141517;
+.offline-panel .careers-links {
+  padding: 36px 20px;
 }
-.offline-panel :focus-visible {
-  outline: 2px solid #7393f5;
-  outline-offset: -2px;
+.offline-panel[data-view="company"] {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 4px;
 }
-.offline-careers-links {
+.offline-panel .global-links {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 24px 20px;
-  gap: 16px 40px;
+  gap: 8px;
 }
-.offline-careers-links a {
+.offline-panel .nav-feature {
+  display: none;
+}
+.offline-panel .nav-account {
+  margin: auto 0 0;
+  padding: 20px 16px 0;
+  gap: 16px;
+}
+.offline-panel :is(summary, .global-links > a) {
   display: flex;
   align-items: center;
-  gap: 16px;
-  border-radius: 12px;
-  font-weight: 600;
+  justify-content: space-between;
+  min-height: 56px;
+  padding-inline: 16px;
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 400;
 }
-.offline-careers-links span {
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #141517;
-  font-size: 20px;
+.offline-panel summary::after {
+  content: '\f0156' / '';
+  font: 20px/1 CoinbaseIcons;
+}
+.offline-panel details[open] summary::after {
+  transform: rotate(90deg);
+}
+.offline-panel .nav-items {
+  padding: 16px 16px 24px;
 }
 .offline-panel-heading {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   min-height: 56px;
   padding: 0 16px;
-  border-bottom: 1px solid #28292c;
-  font-weight: 600;
+  border-bottom: 1px solid var(--color-bgLine);
 }
 .offline-panel-heading button {
-  background: transparent;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
+  height: 44px;
   font-size: 24px;
 }
 .offline-panel input {
   display: block;
-  box-sizing: border-box;
   width: calc(100% - 32px);
   border: 0;
   border-radius: 24px;
   margin: 16px;
-  padding: 11px 18px;
+  padding: 12px 18px;
   color: inherit;
-  background: #26272b;
+  background: var(--color-bgSecondary);
   font: inherit;
 }
-.offline-locales a,
-.offline-company-links a {
+.offline-locales a {
   display: block;
   padding: 10px 16px;
   border-radius: 16px;
-  font-weight: 600;
 }
-.offline-locales small,
-.offline-company-links small {
-  display: block;
-  margin-top: 4px;
-  color: #9a9da8;
-  font-size: 1em;
-  font-weight: 400;
+.offline-locales a:hover {
+  background: var(--color-bgSecondaryWash);
 }
-.offline-locales [aria-current='page']::after {
+.offline-locales [aria-current="page"]::after {
   content: '✓';
   position: absolute;
   right: 16px;
-  margin-top: -26px;
-  color: #65af90;
+  margin-top: -28px;
+  color: var(--color-fgPositive);
 }
-.offline-panel > p,
-.offline-panel summary {
+.offline-panel > p {
   padding: 16px;
 }
 #close-pc-btn-handler::before {
@@ -112,7 +279,195 @@
   font-size: 24px;
   line-height: 1;
 }
-
-.offline-language-controls[hidden] {
-  display: none !important;
+@media (max-width: 1279px) {
+  .nav-bar .nav-inner {
+    align-items: start;
+    padding-block: 12px;
+  }
+  .nav-bar .nav-account > *, .nav-bar .nav-inner > button,
+  .nav-bar [data-testid="header-get-started-button"] {
+    height: 47px;
+  }
+  .careers-bar {
+    border: 0;
+  }
+  .careers-bar .nav-inner {
+    position: relative;
+    height: var(--careers-height);
+    padding: 0;
+  }
+  .careers-bar .nav-inner > a {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding-inline: 16px 68px;
+    border-bottom: 1px solid var(--color-bgLine);
+  }
+  .careers-bar .nav-inner > button {
+    position: absolute;
+    right: 24px;
+    margin: 0;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --careers-height: 69px;
+  }
+  .nav-inner > .nav-account {
+    display: flex;
+  }
+  .site-header [data-testid="header-get-started-button"] {
+    margin-left: 0;
+  }
+  .careers-bar .nav-inner > a {
+    font-size: 24px;
+    line-height: 28px;
+  }
+  .offline-panel .careers-links, .nav-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .careers-bar .nav-inner > a {
+    padding-left: 24px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --nav-inset: 32px;
+    --nav-height: 69px;
+    --careers-height: 61px;
+  }
+  .careers-bar .nav-inner > a {
+    font-size: 28px;
+    line-height: 32px;
+  }
+  .offline-panel[data-view="languages"] {
+    inset: calc(var(--nav-height) + 8px) max(calc(50% - 400px), 240px) auto auto;
+    width: 375px;
+    max-height: min(380px, calc(100dvh - var(--nav-height) - 24px));
+    padding: 12px 16px;
+    border-radius: 24px;
+    border: 1px solid var(--color-bgLine);
+    box-shadow: 0 8px 24px rgb(10 11 13 / 10%);
+  }
+  .offline-panel-heading {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    color: var(--color-fgMuted);
+    border: 0;
+  }
+  .offline-locales [aria-current="page"]::after {
+    right: 32px;
+  }
+  .nav-inner > button, .careers-links .nav-icon {
+    display: none;
+  }
+  .nav-inner > .global-links, .nav-inner > .careers-links {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-inner > .global-links {
+    margin-left: 8px;
+    align-items: center;
+  }
+  .nav-inner details {
+    padding-block: calc((var(--nav-height) - 44px) / 2);
+    height: var(--nav-height);
+  }
+  .nav-inner :is(summary, .global-links > a, .careers-links a) {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding-inline: 12px;
+    border-radius: 100px;
+  }
+  .nav-inner .careers-links a {
+    padding-inline: 16px;
+    height: 36px;
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .nav-inner .nav-dropdown {
+    position: absolute;
+    z-index: 1;
+    top: var(--nav-height);
+    inset-inline: 0;
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    max-height: clamp(240px, 100dvh - var(--nav-height) - 260px, 100dvh - var(--nav-height));
+    padding: 32px 32px 48px 16px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-bg);
+    box-shadow: 0 16px 24px rgb(10 11 13 / 8%);
+  }
+  .nav-inner .nav-items {
+    flex: 1;
+    min-width: 768px;
+    max-width: 844px;
+    padding-right: 32px;
+  }
+  .nav-inner .nav-items a:not(.nav-heading) {
+    padding: 4px 16px;
+    min-height: 80px;
+  }
+  .nav-heading {
+    padding-inline: 16px;
+  }
+  .nav-feature {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    max-width: 600px;
+    gap: 32px;
+    padding: 16px;
+    border-radius: 56px;
+  }
+  .nav-feature img {
+    flex: none;
+    align-self: center;
+    object-fit: cover;
+    border-radius: 32px;
+  }
+  .nav-feature > span {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px 8px 0;
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 400;
+  }
+  .nav-feature > span > span > span {
+    color: var(--color-fgMuted);
+  }
+  .nav-feature u {
+    display: block;
+    font: 600 18px/24px CoinbaseSans, sans-serif;
+    text-underline-offset: 2px;
+  }
+  .nav-feature:hover {
+    background: var(--color-bgSecondaryWash);
+  }
+}
+@media (min-width: 1440px) {
+  .nav-inner :is(summary, .global-links > a) {
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 1600px) {
+  .nav-feature {
+    max-width: 676px;
+  }
+  .nav-feature img {
+    width: 208px;
+    height: 208px;
+  }
+  .nav-feature img[height="117"] {
+    height: 156px;
+  }
 }
