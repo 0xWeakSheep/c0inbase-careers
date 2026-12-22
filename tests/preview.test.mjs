@@ -148,7 +148,9 @@ test('导航、首屏和页脚使用官网深色，正文和 APAC 保持浅色',
   const light = main.match(/<div class="light" style="(--activeColorScheme:light;[^"]+)">/);
   assert.ok(light);
   assert.match(light[1], /--color-bg:rgb\(255,255,255\);/);
-  assert.match(main.slice(0, light.index), /<img [^>]*src="\.\/assets\/r_f6fc3857d22ed73e\.jpg"/);
+  const hero = main.slice(0, light.index);
+  assert.match(hero, /class="career-moon"[\s\S]*?<img [^>]*src="\.\/assets\/r_c0317ae72e083176\.png"/);
+  assert.doesNotMatch(hero, /r_f6fc3857d22ed73e\.jpg/);
   assert.match(main.slice(light.index), /class="career-section career-intro"[\s\S]*class="apac-careers"[\s\S]*<\/section><\/div>\s*$/);
 });
 

@@ -1,17 +1,77 @@
-.career-headline {
-  font-size: min(1em, 12.5vw);
-  line-height: 1.1;
-  word-break: keep-all;
-  text-wrap: balance;
+.career-hero {
+  display: grid;
+  align-items: center;
+  gap: 24px;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: 44px 20px 24px;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  text-align: center;
 }
-.career-brand {
+.career-headline {
+  margin: 0;
+  font: 400 clamp(32px, 11vw, 68px)/1.12 var(--cds-font-display, CoinbaseDisplay, sans-serif);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.career-headline .career-clause {
+  display: block;
+}
+.career-brand, .career-moon {
   color: var(--color-fgPrimary);
 }
 .career-lead {
-  text-wrap: balance;
+  max-width: 30em;
+  margin: 24px auto 0;
+  color: color-mix(in srgb, var(--color-fg) 68%, var(--color-fgMuted));
+  font: 400 17px/1.65 var(--cds-font-text, CoinbaseText, sans-serif);
+  text-wrap: pretty;
+}
+.career-hero .career-cta {
+  margin-top: 28px;
+  background: var(--color-bgPrimary);
+}
+.career-moon {
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  width: min(94%, 420px);
+  background: var(--color-bg);
+}
+.career-moon img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: lighten;
+}
+.career-moon svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  .career-hero {
+    grid-template-columns: 1.03fr 1fr;
+    gap: min(4vw, 56px);
+    padding: min(4vw, 60px) min(5.625vw, 80px);
+    text-align: start;
+  }
+  .career-headline {
+    font-size: min(5.4vw, 74px);
+  }
+  .career-lead {
+    margin-inline: 0;
+    font-size: 18px;
+  }
+  .career-moon {
+    width: 100%;
+  }
 }
 
-/* Section spacing and typography follow the same three sizes as the hero. */
 .career-section, .apac-careers {
   --section-inset: 16px;
   --section-space: 48px;
@@ -46,7 +106,7 @@
   font: 400 18px/28px var(--cds-font-text, CoinbaseText, sans-serif);
   text-wrap: balance;
 }
-.career-intro-inner {
+.career-intro-inner, .career-culture-intro {
   display: grid;
   align-items: start;
   gap: var(--grid-gap);
@@ -54,7 +114,7 @@
   margin-inline: auto;
   text-align: start;
 }
-.career-intro h2, .career-intro p {
+.career-intro h2, .career-intro p, .career-culture-intro h2 {
   margin: 0;
 }
 .career-intro p:first-child {
@@ -77,6 +137,15 @@
 .career-culture :is(h2, h3) {
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+.career-culture-intro p {
+  max-width: 36em;
+  margin: 16px 0 0;
+  text-wrap: pretty;
+}
+.career-culture-intro .career-cta {
+  justify-self: start;
+  margin-top: 0;
 }
 .career-cta {
   display: inline-flex;
@@ -174,11 +243,9 @@
   color: var(--color-fg);
 }
 @media (min-width: 768px) {
-  .career-headline {
-    font-size: min(1em, 9.75vw);
-  }
-  .career-headline .career-clause {
-    display: block;
+  .career-culture-intro {
+    grid-template-columns: 1fr auto;
+    align-items: center;
   }
   .career-intro-inner {
     grid-template-columns: 1fr 2fr;
