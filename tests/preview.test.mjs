@@ -115,19 +115,46 @@ test('并发访问与普通访问使用相同规则', async (t) => {
   await Promise.all(results.map((r) => r.arrayBuffer()));
 });
 
-test('未通过挑战不会返回原页面或资源正文，恶意客户端直接拒绝', async (t) => {
+test('未通过挑战不会返回原页面或资源正文', async (t) => {
   const get = await preview(t);
   const home = await get.raw('/');
   assert.equal(home.status, 503);
   assert.match(home.headers.get('x-robots-tag'), /noindex/);
   const challenge = await home.text();
-  assert.match(challenge, /浏览器安全验证/);
-  assert.doesNotMatch(challenge, /Coinbase 职业机会/);
+  assert.match(challenge, /加载中…/);
+  assert.doesNotMatch(challenge, /浏览器安全验证|次计算|Coinbase 职业机会/);
   assert.equal((await get.raw('/scripts/job-data.js')).status, 503);
   assert.equal((await get('/', { headers: { cookie: 'careers_pow=invalid' } })).status, 503);
-  assert.equal((await get('/', { headers: { 'user-agent': 'python-httpx/0.28.1' } })).status, 403);
-  assert.equal((await get('/', { headers: { 'user-agent': 'Mozilla/5.0 HeadlessChrome/131.0.0.0' } })).status, 403);
   assert.equal((await get('/')).status, 200);
+});
+
+test('爬虫 UA 和空 UA 收到零字节空页面', async (t) => {
+  const get = await preview(t);
+  for (const agent of ['', 'python-httpx/0.28.1', 'Googlebot/2.1', 'fresh-domain-watch/1.0']) {
+    const response = await get.raw('/', { headers: { 'user-agent': agent } });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8');
+    assert.equal(response.headers.get('content-length'), '0');
+    assert.equal(await response.text(), '');
+  }
+});
+
+test('无头截图浏览器收到专用外观及所需资源', async (t) => {
+  const get = await preview(t);
+  const headers = { 'user-agent': 'Mozilla/5.0 HeadlessChrome/131.0.0.0' };
+  for (const path of ['/', '/APAC_华语岗位招聘页面.html']) {
+    const response = await get.raw(path, { headers });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /<link rel="stylesheet" href="\/styles\/crawler\.css" data-crawler-style>/);
+    const original = await readFile(new URL('..' + path.replace(/^\/$/, '/index.html'), import.meta.url), 'utf8');
+    assert.notEqual(html, original);
+  }
+  const stylesheet = await get.raw('/styles/crawler.css', { headers });
+  assert.equal(stylesheet.status, 200);
+  assert.match(await stylesheet.text(), /filter: grayscale\(1\) contrast\(1\.3\)/);
+  const normal = await get('/');
+  assert.doesNotMatch(await normal.text(), /data-crawler-style/);
 });
 
 test('挑战答案只能使用一次，Cookie 与浏览器标识绑定', async (t) => {

@@ -29,6 +29,7 @@ const files = new Set([
   '/styles/careers.css',
   '/styles/navigation.css',
   '/styles/snapshot.css',
+  '/styles/crawler.css',
 ]);
 for (const file of readdirSync(new URL('assets/', root), { withFileTypes: true })) {
   if (file.isFile() && /^r_[0-9a-f]+\.(css|woff2|svg|png|jpg)$/.test(file.name)) {
@@ -80,7 +81,8 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
     if (path === '/favicon.ico') return res.writeHead(204).end();
     if (path === '/') path = '/index.html';
     if (!files.has(path)) return res.writeHead(404).end();
-    if (antiBot.authenticate(req, res)) return;
+    const screenshot = antiBot.isScreenshotRequest(req);
+    if (!screenshot && antiBot.authenticate(req, res)) return;
 
     if (!history.has(path)) history.set(path, []);
     const wait = retrySeconds(history.get(path), now());
@@ -91,7 +93,12 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
     }
 
     try {
-      const data = await readFile(new URL(path.slice(1), root));
+      let data = await readFile(new URL(path.slice(1), root));
+      if (screenshot && extname(path) === '.html') {
+        const stylesheet = '    <link rel="stylesheet" href="/styles/crawler.css" data-crawler-style>\n';
+        const html = data.toString('utf8').replace('</head>', stylesheet + '</head>');
+        data = Buffer.from(html);
+      }
       res.writeHead(200, { 'Content-Type': types[extname(path)], 'Content-Length': data.length });
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch {

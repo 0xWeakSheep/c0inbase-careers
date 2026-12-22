@@ -2,7 +2,8 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 
 const verificationPath = '/_anti-bot/verify';
 const cookieName = 'careers_pow';
-const blockedUserAgent = /headlesschrome|phantomjs|selenium|playwright|puppeteer|curl|wget|python(?:-requests|-httpx)?|scrapy|httpclient|go-http-client|sqlmap|nikto|nmap|masscan|zgrab|censysinspect|auditsentinel|scn-exposureaudit|coincreatorscanner/i;
+const crawlerUserAgent = /bot|crawl|spider|slurp|curl|wget|python(?:-requests|-httpx)?|scrapy|httpclient|go-http-client|sqlmap|nikto|nmap|masscan|zgrab|censysinspect|auditsentinel|scn-exposureaudit|coincreatorscanner|fresh-domain-watch|leakix|l9scan|infrawatch|xpanse/i;
+const screenshotUserAgent = /headlesschrome|phantomjs|selenium|playwright|puppeteer|chrome-lighthouse|pagespeed/i;
 
 function retrySeconds(hits, now, windowMs, limit) {
   while (hits.length && hits[0] <= now - windowMs) hits.shift();
@@ -50,11 +51,17 @@ function challengePage(nonce, difficulty) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <title>浏览器安全验证</title>
-  <style>body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#171717;display:grid;place-items:center;min-height:100vh;margin:0}main{background:#fff;padding:32px;border:1px solid #ddd;max-width:420px}p{color:#555;line-height:1.6}</style>
+  <title>加载中…</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif}
+    main{display:flex;align-items:center;gap:10px}
+    p{margin:0}
+    .loading{width:18px;height:18px;border:2px solid #ddd;border-top-color:#666;border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
 </head>
 <body>
-  <main><h1>浏览器安全验证</h1><p id="status">正在验证浏览器，请稍候。验证完成后将自动打开原页面。</p></main>
+  <main><span class="loading" aria-hidden="true"></span><p id="status" role="status">加载中…</p></main>
   <script>
     (async () => {
       const nonce = ${JSON.stringify(nonce)};
@@ -85,12 +92,11 @@ function challengePage(nonce, difficulty) {
             throw new Error('verification rejected');
           }
           if (solution % 2000 === 0) {
-            label.textContent = '正在验证浏览器，请稍候（' + solution + ' 次计算）。';
             await new Promise(resolve => setTimeout(resolve, 0));
           }
         }
       } catch {
-        label.textContent = '验证未能完成，请确认浏览器已启用 JavaScript，然后刷新重试。';
+        label.textContent = '加载失败，请刷新页面重试。';
       }
     })();
   </script>
@@ -143,10 +149,19 @@ export function createAntiBot({
     }
   }
 
+  function isScreenshotRequest(req) {
+    return screenshotUserAgent.test(String(req.headers['user-agent'] || ''));
+  }
+
   function guard(req, res) {
     const agent = String(req.headers['user-agent'] || '');
-    if (!agent || blockedUserAgent.test(agent)) {
-      text(req, res, 403, '不支持的自动化客户端。');
+    if (!agent || crawlerUserAgent.test(agent)) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': '0',
+        'Cache-Control': 'no-store',
+      });
+      res.end();
       return true;
     }
     const key = ipKey(req);
@@ -212,5 +227,5 @@ export function createAntiBot({
     return true;
   }
 
-  return { guard, verify, authenticate, verificationPath };
+  return { guard, verify, authenticate, isScreenshotRequest, verificationPath };
 }
