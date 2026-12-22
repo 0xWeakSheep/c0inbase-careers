@@ -1,7 +1,6 @@
 // 本地练习用预览器。仅提供白名单资源，并在本地执行浏览器挑战与访问限制。
 import { createServer } from 'node:http';
-import { readdirSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { lstat, readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createAntiBot } from './anti-bot.mjs';
@@ -31,9 +30,14 @@ const files = new Set([
   '/styles/snapshot.css',
   '/styles/crawler.css',
 ]);
-for (const file of readdirSync(new URL('assets/', root), { withFileTypes: true })) {
-  if (file.isFile() && /^r_[0-9a-f]+\.(css|woff2|svg|png|jpg)$/.test(file.name)) {
-    files.add('/assets/' + file.name);
+
+// 开发时会新增带哈希的图片。按请求检查文件，仍只允许 assets 目录下的普通文件。
+async function isAsset(path) {
+  if (!/^\/assets\/r_[0-9a-f]+\.(?:css|woff2|svg|png|jpg)$/.test(path)) return false;
+  try {
+    return (await lstat(new URL(path.slice(1), root))).isFile();
+  } catch {
+    return false;
   }
 }
 
@@ -80,7 +84,7 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
     }
     if (path === '/favicon.ico') return res.writeHead(204).end();
     if (path === '/') path = '/index.html';
-    if (!files.has(path)) return res.writeHead(404).end();
+    if (!files.has(path) && !(await isAsset(path))) return res.writeHead(404).end();
     const screenshot = antiBot.isScreenshotRequest(req);
     if (!screenshot && antiBot.authenticate(req, res)) return;
 

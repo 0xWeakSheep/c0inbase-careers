@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
 import test from 'node:test';
 import { startPreview } from '../tools/preview.mjs';
 
@@ -88,6 +88,24 @@ test('预览仅返回页面和必要资源', async (t) => {
   const demo = await get('/APAC_华语岗位招聘页面.html');
   assert.equal(demo.status, 200);
   assert.equal(await demo.text(), await readFile(new URL('../APAC_华语岗位招聘页面.html', import.meta.url), 'utf8'));
+});
+
+test('预览运行期间新增的图片立即可用，删除后恢复 404', async (t) => {
+  const get = await preview(t);
+  const path = '/assets/r_' + randomBytes(8).toString('hex') + '.svg';
+  const file = new URL('..' + path, import.meta.url);
+  const image = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"></svg>';
+  assert.equal((await get(path)).status, 404);
+  await writeFile(file, image, { flag: 'wx' });
+  try {
+    const response = await get(path);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'image/svg+xml');
+    assert.equal(await response.text(), image);
+  } finally {
+    await unlink(file);
+  }
+  assert.equal((await get(path)).status, 404);
 });
 
 function destinations(markup) {

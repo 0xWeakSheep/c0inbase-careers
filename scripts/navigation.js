@@ -169,6 +169,14 @@ mainToggle.addEventListener('click', event => {
 for (const button of document.querySelectorAll('#footer-site-index-inner button')) {
   if (['全球', '简体中文'].includes(button.textContent.trim())) bind(button, 'languages');
 }
+
+// 桌面配图随页面加载，避免久置后首次悬停才发起请求。移动菜单不展示配图。
+function loadDesktopImages() {
+  for (const image of globalNav.querySelectorAll('.nav-feature img')) image.loading = 'eager';
+}
+if (desktop.matches) loadDesktopImages();
+else desktop.addEventListener('change', loadDesktopImages, { once: true });
+
 // Native disclosures keep the menu usable with a keyboard and touch input.
 for (const group of globalNav.querySelectorAll('details')) {
   let openedByHover = false;
