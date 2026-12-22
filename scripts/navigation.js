@@ -200,6 +200,8 @@ for (const group of globalNav.querySelectorAll('details')) {
   });
 }
 document.addEventListener('click', event => {
+  // 在浏览器处理页内链接前收起移动菜单，恢复页面滚动。
+  if (view && event.target.closest('a[href="#jobs"], a[href="#top"]')) closePanel(false);
   if (!globalNav.contains(event.target)) closeDropdowns();
   if (desktop.matches && view === 'languages' && !panel.contains(event.target) && !activeTrigger.contains(event.target)) {
     closePanel(false);

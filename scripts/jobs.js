@@ -54,14 +54,17 @@
 
   let current;
   let selectedButton;
-  const assessment = initAssessment(standalone);
-  detail.querySelector('#continueBtn').addEventListener('click', () => assessment.start(current));
+  // 只有独立练习页包含预评估，首页只展示岗位说明。
+  const assessment = standalone ? initAssessment(standalone) : null;
+  if (assessment) {
+    detail.querySelector('#continueBtn').addEventListener('click', () => assessment.start(current));
+  }
 
   function selectJob(job, button) {
     if (selectedButton) {
       selectedButton.classList.remove('active');
       selectedButton.setAttribute('aria-pressed', 'false');
-      assessment.close();
+      assessment?.close();
     }
     selectedButton = button;
     selectedButton.classList.add('active');
@@ -83,8 +86,7 @@
     meta.textContent = job.family + ' · ' + job.id;
     button.append(title, meta);
     button.addEventListener('click', () => {
-      if (job === current) return;
-      selectJob(job, button);
+      if (job !== current) selectJob(job, button);
       if (!standalone && mobile.matches) detail.scrollIntoView({ block: 'start' });
     });
     list.append(button);

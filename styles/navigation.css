@@ -5,6 +5,9 @@
   --nav-inset: 16px;
   scroll-padding-top: calc(var(--nav-height) + var(--careers-height));
 }
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+}
 .site-header {
   position: sticky;
   top: 0;

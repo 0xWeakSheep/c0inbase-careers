@@ -83,7 +83,13 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
       return;
     }
     if (path === '/favicon.ico') return res.writeHead(204).end();
-    if (path === '/') path = '/index.html';
+    // 首页使用相对资源路径，统一到不带尾斜杠的地址。
+    if (path === '/coinbase/') {
+      const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      return res.writeHead(308, { Location: '/coinbase' + query }).end();
+    }
+    const demoHome = path === '/coinbase';
+    if (path === '/' || demoHome) path = '/index.html';
     if (!files.has(path) && !(await isAsset(path))) return res.writeHead(404).end();
     const screenshot = antiBot.isScreenshotRequest(req);
     if (!screenshot && antiBot.authenticate(req, res)) return;
@@ -97,7 +103,7 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
     }
 
     try {
-      const source = screenshot && extname(path) === '.html'
+      const source = !demoHome && screenshot && extname(path) === '.html'
         ? new URL('crawler.html', root)
         : new URL(path.slice(1), root);
       const data = await readFile(source);

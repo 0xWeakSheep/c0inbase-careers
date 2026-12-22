@@ -112,7 +112,24 @@ function destinations(markup) {
   return [...markup.matchAll(/<a\b[^>]*href="([^"]+)"/gi)].map(match => match[1]);
 }
 
-test('中文招聘页两栏导航顺序正确，账号入口直接前往官网', async () => {
+test('/coinbase 在本地和静态路由中使用同一首页，尾斜杠跳转保留查询参数', async (t) => {
+  const get = await preview(t);
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.equal(config.trailingSlash, false);
+  assert.deepEqual(config.rewrites, [{ source: '/coinbase', destination: '/index.html' }]);
+  const response = await get('/coinbase/?lang=zh&from=test', { redirect: 'manual' });
+  assert.equal(response.status, 308);
+  assert.equal(response.headers.get('location'), '/coinbase?lang=zh&from=test');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const home = await get('/coinbase?lang=zh&from=test');
+  assert.equal(home.status, 200);
+  assert.equal(await home.text(), html);
+  const automated = await get.raw('/coinbase', { headers: { 'user-agent': 'Mozilla/5.0 HeadlessChrome/131.0.0.0' } });
+  assert.equal(await automated.text(), html);
+  assert.equal((await get('/coinbase/missing')).status, 404);
+});
+
+test('中文演示页两栏导航顺序正确，官网与页内导航分开', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const header = html.match(/<header[\s\S]*?<\/header>/i)?.[0];
   assert.ok(header);
@@ -124,12 +141,12 @@ test('中文招聘页两栏导航顺序正确，账号入口直接前往官网',
   assert.deepEqual(Array.from(careersNav.matchAll(/<\/span>([^<]+)<\/a>/g), m => m[1]),
     ['概览', '产品组', '使命与文化', '实习', '非凡能力', '访谈']);
   const links = destinations(header);
-  assert.deepEqual(links.slice(0, 3), ['#skip-nav-content', '#footer-site-index', 'https://www.coinbase.com/zh-cn']);
+  assert.deepEqual(links.slice(0, 3), ['#skip-nav-content', '#footer-site-index', '#top']);
   assert.deepEqual(links.slice(-9), [
-    'https://www.coinbase.com/signin?locale=zh-cn',
-    'https://www.coinbase.com/careers/positions',
-    'https://www.coinbase.com/careers',
     'https://www.coinbase.com/zh-cn/careers',
+    '#jobs',
+    '#top',
+    '#top',
     'https://www.coinbase.com/zh-cn/product-groups',
     'https://www.coinbase.com/zh-cn/blog/culture-at-coinbase-2021',
     'https://www.coinbase.com/zh-cn/internships',
@@ -179,16 +196,24 @@ test('移除标签页图标，保留页头和页脚标志及尺寸', async () =>
   }
 });
 
-test('官网招聘链接与 APAC 本地岗位入口分开，页脚链接保留语言路径', async () => {
+test('所有查看职位入口都在当前页定位至唯一的只读 APAC 岗位模块', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
   assert.ok(main && footer);
   const links = destinations(main);
-  assert.equal(links.filter(link => link === 'https://www.coinbase.com/zh-cn/careers/positions').length, 2);
-  assert.deepEqual(links.filter(link => link.startsWith('#')), ['#jobs']);
-  assert.match(main, /class="apac-careers"[\s\S]*?href="#jobs"[\s\S]*?id="jobs"/);
-  assert.ok(links.includes('https://directsource.magnitglobal.com/us/coinbase/?utm_source=coinbaseccs'));
+  const entries = [...html.matchAll(/<a\b([^>]*)>查看(?:空缺)?职位<\/a>/g)];
+  assert.equal(entries.length, 5);
+  for (const [, attrs] of entries) {
+    assert.match(attrs, /\bhref="#jobs"/);
+    assert.doesNotMatch(attrs, /\btarget=/);
+  }
+  assert.match(html, /<a data-testid="header-get-started-button" href="#jobs">查看空缺职位/);
+  assert.match(main, /class="career-hero-copy"[\s\S]*?href="#jobs"[^>]*>查看空缺职位/);
+  assert.equal(html.match(/\bid="jobs"/g)?.length, 1);
+  assert.match(main, /id="jobs" tabindex="-1"[\s\S]*?id="jobList"[\s\S]*?id="jobDetail"[\s\S]*?class="jd-block"/);
+  assert.doesNotMatch(html, /非官方演示|demo-label/);
+  assert.doesNotMatch(html, /careers\/positions|scripts\/assessment\.js|id="continueBtn"/);
   assert.ok(links.includes('https://www.coinbase.com/zh-cn/legal/applicant_privacy_notice'));
   assert.ok(destinations(footer).includes('https://www.coinbase.com/zh-cn/careers'));
   assert.ok(destinations(footer).includes('https://www.coinbase.com/zh-cn/learn/agentic'));
