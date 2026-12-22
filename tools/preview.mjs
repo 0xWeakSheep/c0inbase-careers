@@ -93,12 +93,10 @@ export function startPreview(port = 4173, now = () => performance.now(), antiBot
     }
 
     try {
-      let data = await readFile(new URL(path.slice(1), root));
-      if (screenshot && extname(path) === '.html') {
-        const stylesheet = '    <link rel="stylesheet" href="/styles/crawler.css" data-crawler-style>\n';
-        const html = data.toString('utf8').replace('</head>', stylesheet + '</head>');
-        data = Buffer.from(html);
-      }
+      const source = screenshot && extname(path) === '.html'
+        ? new URL('crawler.html', root)
+        : new URL(path.slice(1), root);
+      const data = await readFile(source);
       res.writeHead(200, { 'Content-Type': types[extname(path)], 'Content-Length': data.length });
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch {

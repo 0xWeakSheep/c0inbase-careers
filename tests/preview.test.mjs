@@ -139,22 +139,24 @@ test('爬虫 UA 和空 UA 收到零字节空页面', async (t) => {
   }
 });
 
-test('无头截图浏览器收到专用外观及所需资源', async (t) => {
+test('无头截图浏览器收到 Testlabs 通用页面及所需资源', async (t) => {
   const get = await preview(t);
   const headers = { 'user-agent': 'Mozilla/5.0 HeadlessChrome/131.0.0.0' };
+  const crawlerPage = await readFile(new URL('../crawler.html', import.meta.url), 'utf8');
   for (const path of ['/', '/APAC_华语岗位招聘页面.html']) {
     const response = await get.raw(path, { headers });
     assert.equal(response.status, 200);
     const html = await response.text();
-    assert.match(html, /<link rel="stylesheet" href="\/styles\/crawler\.css" data-crawler-style>/);
-    const original = await readFile(new URL('..' + path.replace(/^\/$/, '/index.html'), import.meta.url), 'utf8');
-    assert.notEqual(html, original);
+    assert.equal(html, crawlerPage);
+    assert.match(html, /Testlabs/);
+    assert.match(html, /<svg class="brand-mark"/);
+    assert.doesNotMatch(html, /Coinbase|招聘|职业机会/);
   }
   const stylesheet = await get.raw('/styles/crawler.css', { headers });
   assert.equal(stylesheet.status, 200);
-  assert.match(await stylesheet.text(), /filter: grayscale\(1\) contrast\(1\.3\)/);
+  assert.match(await stylesheet.text(), /\.brand-mark/);
   const normal = await get('/');
-  assert.doesNotMatch(await normal.text(), /data-crawler-style/);
+  assert.doesNotMatch(await normal.text(), /Testlabs|crawler\.css/);
 });
 
 test('挑战答案只能使用一次，Cookie 与浏览器标识绑定', async (t) => {
