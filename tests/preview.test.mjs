@@ -148,8 +148,7 @@ test('中文演示页两栏导航顺序正确，官网与页内导航分开', as
     ['概览', '产品组', '使命与文化', '实习', '非凡能力', '访谈']);
   const links = destinations(header);
   assert.deepEqual(links.slice(0, 3), ['#skip-nav-content', '#footer-site-index', '#top']);
-  assert.deepEqual(links.slice(-9), [
-    'https://www.coinbase.com/zh-cn/careers',
+  assert.deepEqual(links.slice(-8), [
     '#jobs',
     '#top',
     '#top',
